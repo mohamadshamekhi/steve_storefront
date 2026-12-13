@@ -9,6 +9,7 @@ import {
   SearchProduct,
 } from "@/utils/related-content.util";
 import { notFound, permanentRedirect } from "next/navigation";
+import { articleFaq } from "@/utils/article-faq.util";
 import { Metadata } from "next/types";
 import ClientPage from "./client-page";
 
@@ -219,12 +220,31 @@ export default async function Page({
     ],
   };
 
+  const faq = articleFaq(article.body);
+  const faqJsonLd = faq.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faq.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      }
+    : null;
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toJsonLd(faqJsonLd) }}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbJsonLd) }}
