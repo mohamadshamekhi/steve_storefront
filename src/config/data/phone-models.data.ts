@@ -16,6 +16,8 @@ export interface PhoneModelEntry {
 const PRO = '(?! ?(pro|plus|air|max|e\\b|mini))';
 
 export const phoneModels: PhoneModelEntry[] = [
+    { slug: 'iphone-18-pro-max', label: 'آیفون 18 پرو مکس', match: /iphone ?18 ?pro ?max/ },
+    { slug: 'iphone-18-pro', label: 'آیفون 18 پرو', match: /iphone ?18 ?pro(?! ?max)/ },
     { slug: 'iphone-17-pro-max', label: 'آیفون 17 پرو مکس', match: /iphone ?17 ?pro ?max/ },
     { slug: 'iphone-17-pro', label: 'آیفون 17 پرو', match: /iphone ?17 ?pro(?! ?max)/ },
     { slug: 'iphone-17', label: 'آیفون 17', match: new RegExp(`iphone ?17${PRO}`) },
@@ -48,8 +50,19 @@ export const normalizeModelText = (s: string): string =>
         .toLowerCase()
         .replace(/\s+/g, ' ');
 
+const OTHER_BRANDS = /galaxy|samsung|سامسونگ|redmi|xiaomi|شیائومی|poco|پوکو|huawei|هواوی|honor|آنر|pixel/;
+
+/** Shop names often skip the brand ("مناسب 18 پرومکس") or list two models ("17/18 pro max"). */
+export const expandModelText = (raw: string): string => {
+    let t = normalizeModelText(raw);
+    // "17/18 pro max" -> "iphone 17 pro max iphone 18 pro max"
+    t = t.replace(/(?:iphone ?)?(1[1-9]) ?\/ ?(1[1-9])( ?pro ?max| ?pro| ?plus)?/g, (_m, a, b, v = '') => `iphone ${a}${v} iphone ${b}${v}`);
+    if (!OTHER_BRANDS.test(t)) t = t.replace(/(مناسب|برای|for|سازگار با) (1[1-9])(?!\d)/g, '$1 iphone $2');
+    return t;
+};
+
 export const productMatchesModel = (entry: PhoneModelEntry, p: { name?: string; en_title?: string }): boolean =>
-    entry.match.test(normalizeModelText(`${p.name ?? ''} ${p.en_title ?? ''}`));
+    entry.match.test(expandModelText(`${p.name ?? ''} ${p.en_title ?? ''}`));
 
 export const modelTitle = (e: PhoneModelEntry) => `لوازم جانبی ${e.label}`;
 export const modelDescription = (e: PhoneModelEntry, count: number) =>

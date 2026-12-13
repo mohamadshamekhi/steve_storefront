@@ -1,6 +1,8 @@
 import { fetcher } from '@/api';
 import ApiKeys from '@/api/keys';
 import { SITE_URL } from '@/seo';
+import { MIN_MODEL_PRODUCTS, modelTitle, phoneModels, productMatchesModel } from '@/config/data/phone-models.data';
+import { fetchAllProducts } from '@/utils/all-products.util';
 
 /**
  * /llms.txt (https://llmstxt.org): a plain Markdown map of the site for AI assistants
@@ -53,6 +55,14 @@ export async function GET() {
         lines.push('');
     };
     section('دسته‌های محصول', categories, 'product/category');
+    const all = await fetchAllProducts().catch(() => []);
+    section(
+        'لوازم جانبی بر اساس مدل گوشی',
+        phoneModels
+            .filter((m) => all.filter((p) => productMatchesModel(m, p)).length >= MIN_MODEL_PRODUCTS)
+            .map((m) => ({ slug: m.slug, name: modelTitle(m) })),
+        'product/model'
+    );
     section('محصولات', products, 'product');
     section('راهنماهای خرید و مقاله‌ها', articles, 'blog');
 
