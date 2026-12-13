@@ -8,6 +8,8 @@ import { isVariantInStock } from '@/utils/stock.util';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import ClientPage from './client-page';
+import { MIN_MODEL_PRODUCTS, modelTitle, phoneModels, productMatchesModel } from '@/config/data/phone-models.data';
+import { fetchAllProducts } from '@/utils/all-products.util';
 
 // API prices are in Toman; schema.org/OG need an ISO currency, so they are sent as Rial.
 const TOMAN_TO_RIAL = 10;
@@ -195,6 +197,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               }
             : null;
 
+    // Link to the phone-model landing page this product belongs to (only if that page has enough products).
+    const model = product ? phoneModels.find((m) => productMatchesModel(m, product)) : undefined;
+    let modelLink: { href: string; label: string; count: number } | undefined;
+    if (model) {
+        const count = (await fetchAllProducts().catch(() => [])).filter((p) => productMatchesModel(model, p)).length;
+        if (count >= MIN_MODEL_PRODUCTS) modelLink = { href: `/product/model/${model.slug}`, label: modelTitle(model), count };
+    }
+
     const breadcrumbJsonLd = product
         ? {
               '@context': 'https://schema.org',
@@ -241,7 +251,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                     dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbJsonLd) }}
                 />
             )}
-            <ClientPage slug={slug} product={product} comments={comments} relatedProducts={relatedProducts} />
+            <ClientPage slug={slug} product={product} comments={comments} relatedProducts={relatedProducts} modelLink={modelLink} />
         </>
     );
 }

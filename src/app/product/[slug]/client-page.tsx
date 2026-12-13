@@ -8,16 +8,18 @@ const clientPage = ({
     slug,
     product,
     comments,
-    relatedProducts
+    relatedProducts,
+    modelLink
 }: {
     slug: string;
     product: SingleProductItem;
     comments: Comment[];
     relatedProducts: RelatedProduct[];
+    modelLink?: { href: string; label: string; count: number };
 }) => {
     return (
         <Layout>
-            <SingleProductPage slug={slug} product={product} comments={comments} relatedProducts={relatedProducts} />
+            <SingleProductPage slug={slug} product={product} comments={comments} relatedProducts={relatedProducts} modelLink={modelLink} />
         </Layout>
     );
 };

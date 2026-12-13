@@ -8,12 +8,14 @@ const SingleProductPage = ({
     slug,
     product,
     comments,
-    relatedProducts
+    relatedProducts,
+    modelLink
 }: {
     slug: string;
     product: SingleProductItem;
     comments: Comment[];
     relatedProducts: RelatedProduct[];
+    modelLink?: { href: string; label: string; count: number };
 }) => {
     return (
         <Container>
@@ -22,6 +24,7 @@ const SingleProductPage = ({
                 product={product}
                 comments={comments}
                 relatedProducts={relatedProducts}
+                modelLink={modelLink}
             />
         </Container>
     );

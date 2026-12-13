@@ -27,11 +27,14 @@ const SingleProductTemplate = ({
   product,
   comments,
   relatedProducts,
+  modelLink,
 }: {
   slug: string;
   product: SingleProductItem;
   comments: Comment[];
   relatedProducts: RelatedProduct[];
+  /** the phone-model landing page this product belongs to (/product/model/[slug]) */
+  modelLink?: { href: string; label: string; count: number };
 }) => {
   const hasFaq = !!product.faq?.some((f) => f.question?.trim() && f.answer?.trim());
   const filters = [
@@ -71,6 +74,19 @@ const SingleProductTemplate = ({
                   <ProductTrustList warranty={product.variants[0].warranty} />
                 </div>
               </div>
+
+              {modelLink && (
+                <Link
+                  href={modelLink.href}
+                  className="hover:border-primary-200 flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-transparent bg-white p-4 shadow-[0_1px_3px_rgba(16,24,40,0.06)] transition-colors sm:px-6"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-gray-800">{modelLink.label}</span>
+                    <span className="text-tiny block text-gray-500">{modelLink.count.toLocaleString("fa-IR")} محصول مخصوص همین مدل</span>
+                  </span>
+                  <span className="text-primary-600 shrink-0 text-sm font-medium" aria-hidden="true">مشاهده ←</span>
+                </Link>
+              )}
 
               <div className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-6">
                 <div className="mb-4 flex items-center justify-between gap-2">
