@@ -2,6 +2,7 @@ import { fetcher } from '@/api';
 import ApiKeys from '@/api/keys';
 import { brandDirectory } from '@/config/data/brand-directory.data';
 import { priceRanges } from '@/config/data/price-ranges.data';
+import { MIN_MODEL_PRODUCTS, phoneModels, productMatchesModel } from '@/config/data/phone-models.data';
 import { SITE_URL } from '@/seo';
 import type { MetadataRoute } from 'next';
 
@@ -36,7 +37,7 @@ const priceRangeRoutes: MetadataRoute.Sitemap = priceRanges.map((range) => ({
 const PAGE_SIZE = 200;
 const MAX_PAGES = 100; // hard ceiling (~20k items) so a bad API response can't loop forever
 
-type RawItem = { slug?: string; updated_at?: string };
+type RawItem = { slug?: string; updated_at?: string; name?: string; en_title?: string };
 
 const fetchAllPages = async (apiKey: string, listField: 'products' | 'articles'): Promise<RawItem[]> => {
     const firstPage = await fetcher(apiKey, 'web', 'GET', {
@@ -120,8 +121,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority: 0.75
         }));
 
+    // phone-model landing pages, only those with enough products (same rule as the page's 404)
+    const allProducts = productsRes.status === 'fulfilled' ? productsRes.value : [];
+    const modelRoutes: MetadataRoute.Sitemap = phoneModels
+        .filter((m) => allProducts.filter((p) => productMatchesModel(m, p)).length >= MIN_MODEL_PRODUCTS)
+        .map((m) => ({ url: `${BASE_URL}/product/model/${m.slug}`, changeFrequency: 'daily' as const, priority: 0.75 }));
+
     return [
         ...staticRoutes,
+        ...modelRoutes,
         ...priceRangeRoutes,
         ...brandRoutes,
         ...categoryRoutes,
