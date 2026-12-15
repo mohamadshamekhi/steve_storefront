@@ -8,7 +8,7 @@ import { useUserPreferencesStore } from '@/state/stores/user-preferences';
 import { cartAnalyticsItems, rememberPurchase, trackEcommerce } from '@/utils/analytics.util';
 import { useState } from 'react';
 
-type SelectedShipping = { id: string; cost: number } | null;
+type SelectedShipping = { id: string } | null;
 
 /**
  * Shared "پرداخت و ثبت سفارش" flow — used by both the desktop OrderSummary button

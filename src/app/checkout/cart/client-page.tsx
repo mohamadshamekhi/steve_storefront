@@ -14,6 +14,7 @@ import AddressList from "@/components/ui/templates/checkout/Address/AddressList"
 import DiscountCode from "@/components/ui/templates/checkout/Address/DiscountCode";
 import ROUTES from "@/constants/routes/routes.constant";
 import { useToast } from "@/hooks/useToast";
+import { ShippingMethod } from "@/models/shipping.model";
 import { useCartStore } from "@/state/stores/cart";
 import { useModalStore } from "@/state/stores/modal";
 import { useRouter } from "next/navigation";
@@ -23,12 +24,7 @@ const Checkout = () => {
   const router = useRouter();
   const closeModal = useModalStore((s) => s.closeModal);
   const { items, fetchCart, isLargePackage } = useCartStore();
-  const [selectedShipping, setSelectedShipping] = useState<{
-    id: string;
-    cost: number;
-    name: string;
-  } | null>(null);
-  console.log(isLargePackage, "isLargePackage");
+  const [selectedShipping, setSelectedShipping] = useState<ShippingMethod | null>(null);
   const { showToast } = useToast();
 
   // Fetch cart on page load
@@ -143,26 +139,18 @@ const Checkout = () => {
             <div className="w-full lg:w-4/12">
               <div className="space-y-4 lg:sticky lg:top-4">
                 <ShippingMethodBox
-                  selectedShippingId={selectedShipping?.id ?? null}
-                  onSelect={(id, cost, name) =>
-                    setSelectedShipping({ id, cost, name })
-                  }
-                  isLargePackage={isLargePackage}
-                />
-                <OrderSummary
                   selectedShipping={selectedShipping}
+                  onSelect={setSelectedShipping}
                   isLargePackage={isLargePackage}
                 />
+                <OrderSummary selectedShipping={selectedShipping} />
               </div>
             </div>
           </section>
         </Container>
       </main>
 
-      <MobileCheckoutBar
-        selectedShipping={selectedShipping}
-        isLargePackage={isLargePackage}
-      />
+      <MobileCheckoutBar selectedShipping={selectedShipping} />
     </Layout>
   );
 };

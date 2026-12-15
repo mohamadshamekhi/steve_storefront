@@ -5,16 +5,16 @@ import TomanIcon from "@/components/icons/TomanIcon";
 import Badge from "@/components/ui/atoms/Badge/Badge";
 import Button from "@/components/ui/atoms/Button/Button";
 import useOrderSubmit from "@/hooks/useOrderSubmit";
+import { ShippingMethod } from "@/models/shipping.model";
 import { useCartStore } from "@/state/stores/cart";
 import { useModalStore } from "@/state/stores/modal";
 
 interface OrderSummaryProps {
-  selectedShipping: { id: string; cost: number; name: string } | null;
-  isLargePackage: boolean;
+  selectedShipping: ShippingMethod | null;
 }
 
-function OrderSummary({ selectedShipping, isLargePackage }: OrderSummaryProps) {
-  const shippingCost = isLargePackage ? 0 : (selectedShipping?.cost ?? 0);
+function OrderSummary({ selectedShipping }: OrderSummaryProps) {
+  const shippingCost = selectedShipping?.payable_cost ?? 0;
   const { itemCount, subtotal, finalPrice, discountCode } = useCartStore();
   const openModal = useModalStore((s) => s.openModal);
 
@@ -68,8 +68,10 @@ function OrderSummary({ selectedShipping, isLargePackage }: OrderSummaryProps) {
           <span className="text-sm font-medium text-gray-700">هزینه ارسال</span>
           <span className="flex items-center">
             {selectedShipping ? (
-              isLargePackage ? (
+              selectedShipping.pricing === "post_pay" ? (
                 <span className="text-sm font-medium text-amber-600">پس کرایه</span>
+              ) : selectedShipping.pricing === "free" ? (
+                <span className="text-sm font-medium text-emerald-600">رایگان</span>
               ) : (
                 <>
                   <span className="text-sm font-medium text-gray-700">

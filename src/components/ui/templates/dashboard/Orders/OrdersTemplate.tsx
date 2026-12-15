@@ -54,6 +54,8 @@ interface Order {
     };
     subtotal_amount: number;
     shipping_amount: number;
+    /** هزینه ارسال موقع تحویل گرفته می‌شود */
+    is_post_pay_shipping?: boolean;
     final_amount: number;
     shipping: {
         id: string;
@@ -362,7 +364,11 @@ function OrdersTemplate() {
                                         <span>جمع کل: {priceFormatter(order.subtotal_amount)}</span>
                                         <span>
                                             هزینه ارسال:{' '}
-                                            {order.shipping.cost > 0 ? priceFormatter(order.shipping.cost) : 'رایگان'}
+                                            {order.is_post_pay_shipping
+                                                ? 'پس کرایه'
+                                                : order.shipping_amount > 0
+                                                ? priceFormatter(order.shipping_amount)
+                                                : 'رایگان'}
                                         </span>
                                     </div>
                                     <div className='flex items-center justify-between gap-3 sm:justify-end'>
