@@ -88,43 +88,45 @@ function ShippingMethodBox({ selectedShipping, onSelect, isLargePackage }: Shipp
                         <label
                             key={method.id}
                             className={cn(
-                                'flex cursor-pointer items-center justify-between rounded-lg border p-3 transition',
-                                !isSelected
-                                    ? 'border-gray-200 hover:border-gray-300'
-                                    : method.pricing === 'paid'
+                                'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors',
+                                'has-[:focus-visible]:ring-primary-200 has-[:focus-visible]:ring-2',
+                                isSelected
                                     ? 'border-primary-500 bg-primary-50'
-                                    : 'border-amber-400 bg-amber-50'
+                                    : 'border-gray-200 hover:border-primary-200 hover:bg-gray-50'
                             )}
                         >
-                            <div className='flex items-center gap-3'>
-                                <input
-                                    type='radio'
-                                    name='shipping_method'
-                                    checked={isSelected}
-                                    onChange={() => onSelect(method)}
-                                    className='accent-primary-500 h-4 w-4'
-                                />
-                                <div className='flex flex-col gap-0.5'>
-                                    <span className='text-sm font-medium text-gray-800'>{method.name}</span>
-                                    <span className='text-xs text-gray-500'>{method.description}</span>
-                                </div>
-                            </div>
+                            <input
+                                type='radio'
+                                name='shipping_method'
+                                checked={isSelected}
+                                onChange={() => onSelect(method)}
+                                className='accent-primary-600 mt-1 h-4 w-4 shrink-0 outline-none'
+                            />
 
-                            {method.pricing === 'post_pay' ? (
-                                <span className='flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-600'>
-                                    پس کرایه
-                                </span>
-                            ) : method.pricing === 'free' ? (
-                                <span className='flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-600'>
-                                    <span className='text-base leading-none'>🎁</span>
-                                    رایگان
-                                </span>
-                            ) : (
-                                <span className='flex items-center text-sm font-medium text-gray-700'>
-                                    {formatPrice(method.payable_cost)}
-                                    <TomanIcon className='mr-1.5' />
-                                </span>
-                            )}
+                            <div className='min-w-0 flex-1'>
+                                <div className='flex min-h-6 items-center justify-between gap-3'>
+                                    <span className='text-sm leading-6 font-semibold text-gray-800'>{method.name.trim()}</span>
+
+                                    {method.pricing === 'post_pay' ? (
+                                        <span className='shrink-0 rounded-md bg-amber-100 px-2 text-xs leading-6 font-medium whitespace-nowrap text-amber-800'>
+                                            پس کرایه
+                                        </span>
+                                    ) : method.pricing === 'free' ? (
+                                        <span className='shrink-0 rounded-md bg-emerald-100 px-2 text-xs leading-6 font-medium whitespace-nowrap text-emerald-800'>
+                                            رایگان
+                                        </span>
+                                    ) : (
+                                        <span className='flex shrink-0 items-center text-sm font-semibold whitespace-nowrap text-gray-800'>
+                                            {formatPrice(method.payable_cost)}
+                                            <TomanIcon className='mr-1.5' />
+                                        </span>
+                                    )}
+                                </div>
+
+                                {method.description && (
+                                    <p className='mt-1 text-xs leading-5 text-gray-500'>{method.description}</p>
+                                )}
+                            </div>
                         </label>
                     );
                 })}
