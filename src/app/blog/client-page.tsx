@@ -5,7 +5,7 @@ import BlogCardOrganisms from '@/components/ui/organisms/BlogCard/BlogCardOrgani
 import Container from '@/components/ui/organisms/Container/Container';
 import Layout from '@/components/ui/organisms/Container/Layout/Layout';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import CalenderIcon from '@/components/icons/blog/CalenderIcon';
 import RectangleIcon from '@/components/icons/blog/RectangleIcon';
@@ -28,6 +28,7 @@ import { fetcher } from '@/api';
 import ApiKeys from '@/api/keys';
 import useDebounce from '@/hooks/useDebounce';
 import useInfiniteScroll from '@/hooks/useInfinitieScroll';
+import useScrollRestore from '@/hooks/useScrollRestore';
 import OptimizedImage from '@/utils/imageLoader';
 import { parseAsString, useQueryState } from 'nuqs';
 
@@ -37,7 +38,7 @@ const ClientPage = ({ data: initialData }: { data: Blog[] }) => {
     const [title, setTitle] = useQueryState('title', parseAsString.withDefault(''));
     const debouncedTitle = useDebounce(title, 300);
 
-    const [activeFilter, setActiveFilter] = useState('editor');
+    const [activeFilter, setActiveFilter] = useQueryState('tab', parseAsString.withDefault('editor'));
 
     const apiKey = useMemo(
         () => `${ApiKeys.GET_BLOG_POSTS}?title=${debouncedTitle}`,
@@ -62,6 +63,8 @@ const ClientPage = ({ data: initialData }: { data: Blog[] }) => {
             },
             { pageSize: 12, initialPageIndex: 1 }
         );
+
+    useScrollRestore(apiKey, !isLoadingInitial);
 
     // initialData is the SSR-fetched unfiltered list; only usable as a fallback while
     // the unfiltered key itself is (re)loading, never for a title-filtered request.

@@ -67,7 +67,7 @@ export default function useInfiniteScroll<T>(
         isValidating,
         isLoading,
         mutate
-    } = useSWRInfinite<PaginatedResponse<T>>(getKey, fetcher, { revalidateFirstPage: false });
+    } = useSWRInfinite<PaginatedResponse<T>>(getKey, fetcher, { revalidateFirstPage: false, persistSize: true });
 
     const data = useMemo(() => {
         if (!pages) return [];

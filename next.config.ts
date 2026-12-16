@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
             },
             {
                 protocol: 'https',
+                hostname: '*.arvanstorage.ir',
+                pathname: '/**'
+            },
+            {
+                protocol: 'https',
                 hostname: 'storage.c2.liara.space',
                 pathname: '/**'
             },

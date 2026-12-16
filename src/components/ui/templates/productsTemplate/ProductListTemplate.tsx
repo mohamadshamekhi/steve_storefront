@@ -3,6 +3,7 @@ import ApiKeys from '@/api/keys';
 import Brand from '@/config/types/brand.types';
 import Categories from '@/config/types/categories.types';
 import useInfiniteScroll from '@/hooks/useInfinitieScroll';
+import useScrollRestore from '@/hooks/useScrollRestore';
 import { useSearchParams } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -92,6 +93,8 @@ const ProductListTemplate = ({
         },
         { pageSize: PAGE_SIZE, initialPageIndex: startPage }
     );
+
+    useScrollRestore(apiKey, !isLoadingInitial);
 
     // keep the server-fetched cards in the HTML: crawlers only follow links that are in it
     const showingServerData = isLoadingInitial && isInitialQuery && initialData.length > 0;
