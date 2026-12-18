@@ -56,6 +56,7 @@ const RootLayout = ({
           content="D5wmoCZmc-k2vDKH3E0RJpebU3cJ3hUUvzXlDq56yaA"
         />
         <meta name="msvalidate.01" content="2D7D25D8251964EEFBB2B44E77475BED" />
+        <meta name="seo-platform-verification" content="Qgr3gH6JbNUcSshlKuICdq6B" />
       </head>
       <body className={`${YekanFont.variable} bg-gray-50`}>
         <GoogleAnalytics />
