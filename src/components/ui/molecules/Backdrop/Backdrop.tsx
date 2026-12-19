@@ -17,7 +17,7 @@ const Backdrop = ({ top = '181' }: { top?: string }) => {
     if (!isOpen) return null;
 
     return (
-        <div className='fixed inset-0 top-[181px] z-40 bg-black/40 backdrop-blur-sm' style={{ top }} onClick={close} />
+        <div className='fixed inset-0 top-[181px] z-40 bg-black/30' style={{ top }} onClick={close} />
     );
 };
 

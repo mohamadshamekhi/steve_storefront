@@ -66,6 +66,9 @@ const nextConfig: NextConfig = {
     // CDN/nginx, so Next must emit the long-lived immutable headers itself for
     // the fingerprinted build output and the static /public assets.
     async headers() {
+        // Dev chunk names are NOT fingerprinted (Turbopack reuses e.g. src_xxx._.css across edits), so an
+        // immutable header there makes the browser keep stale CSS/JS forever. Production only.
+        if (process.env.NODE_ENV !== 'production') return [];
         const immutable = [
             {
                 key: 'Cache-Control',

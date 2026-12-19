@@ -20,7 +20,9 @@ const CategoriesTemplate = ({ categories }: { categories: Categories[] }) => {
   const prevRef = useRef<HTMLButtonElement | null>(null);
   const nextRef = useRef<HTMLButtonElement | null>(null);
 
-  const rootCategories = categories;
+  const rootCategories = categories ?? [];
+
+  if (rootCategories.length === 0) return null;
 
   return (
     <section>
