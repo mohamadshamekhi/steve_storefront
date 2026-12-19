@@ -24,7 +24,7 @@ export function ScrollTabs({
     return (
         <div
             className={clsx(
-                'no-scrollbar flex gap-1 overflow-x-auto rounded-md bg-white sm:gap-5',
+                'yt-tabs no-scrollbar flex gap-1 overflow-x-auto rounded-md bg-white sm:gap-5',
                 className
             )}
         >

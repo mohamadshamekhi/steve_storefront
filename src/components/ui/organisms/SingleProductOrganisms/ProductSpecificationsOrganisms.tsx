@@ -23,7 +23,7 @@ const ProductSpecificationsOrganisms = ({ specifications }: ProductSpecification
             className='rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-6'
             id='specifications'
         >
-            <h3 className='mb-4 text-base font-bold text-gray-800'>مشخصات</h3>
+            <h3 className='yt-title mb-4 text-base font-bold text-gray-800'>مشخصات</h3>
 
             <div className='w-full divide-y divide-gray-100'>
                 {specifications.map((item, idx) => {

@@ -40,7 +40,7 @@ const ProductCategoryTemplate = ({
   if (rootCategories.length === 0) return null;
   console.log(categories);
   return (
-    <div className="no-scrollbar -mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+    <div className="yt-chips no-scrollbar -mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
       {rootCategories.map((category) => {
         const isActive = currentSlug === category.slug;
         return (

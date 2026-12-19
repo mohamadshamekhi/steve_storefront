@@ -62,7 +62,7 @@ const FirstPurchaseCard = ({ code }: { code: string }) => {
 };
 
 const InviteFriendsCard = () => (
-    <div className='from-primary-50 to-primary-100 flex flex-col gap-4 rounded-2xl bg-linear-to-l p-5 shadow-sm sm:p-6'>
+    <div className='yt-night from-primary-50 to-primary-100 flex flex-col gap-4 rounded-2xl bg-linear-to-l p-5 shadow-sm sm:p-6'>
         <div className='flex items-start gap-3'>
             <span className='bg-primary-600 grid size-11 shrink-0 place-items-center rounded-xl text-white'>
                 <UsersIcon />

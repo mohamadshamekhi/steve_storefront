@@ -50,7 +50,7 @@ const ProductSortTemplate = ({
 
     return (
         <>
-            <div className='mb-4 hidden flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_1px_3px_rgba(16,24,40,0.06)] lg:flex'>
+            <div className='yt-chips mb-4 hidden flex-wrap items-center gap-2 rounded-xl bg-white p-3 shadow-[0_1px_3px_rgba(16,24,40,0.06)] lg:flex'>
                 <div className='ml-3 flex items-center gap-1.5 text-sm font-medium text-gray-700'>
                     <LayerIcon className='text-primary-600' />
                     <span>مرتب‌سازی:</span>

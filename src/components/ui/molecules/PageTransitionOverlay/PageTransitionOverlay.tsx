@@ -1,6 +1,8 @@
 'use client';
 
+import YaldaLoader from '@/components/campaign/yalda/YaldaLoader';
 import LogoIcon from '@/components/icons/LogoIcon';
+import { isYaldaActive } from '@/config/campaign';
 import { useEffect, useRef, useState } from 'react';
 
 const getCurrentUrl = () => `${window.location.pathname}${window.location.search}`;
@@ -142,9 +144,13 @@ const PageTransitionOverlay = () => {
                 fadeOut ? 'opacity-0' : 'opacity-100'
             }`}
         >
-            <div className='animate-pulse'>
-                <LogoIcon className='h-16 w-auto' />
-            </div>
+            {isYaldaActive() ? (
+                <YaldaLoader />
+            ) : (
+                <div className='animate-pulse'>
+                    <LogoIcon className='h-16 w-auto' />
+                </div>
+            )}
         </div>
     );
 };

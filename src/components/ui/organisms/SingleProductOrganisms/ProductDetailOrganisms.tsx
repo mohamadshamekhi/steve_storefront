@@ -15,7 +15,7 @@ import ColorSelector from '../ColorSelector/ColorSelector';
 
 const SectionHeading = ({ children }: { children: ReactNode }) => (
     <div className='mb-4 flex items-center gap-3'>
-        <h2 className='shrink-0 text-sm font-bold text-gray-800'>{children}</h2>
+        <h2 className='yt-title shrink-0 text-sm font-bold text-gray-800'>{children}</h2>
         <span className='h-px flex-1 bg-linear-to-l from-gray-200 to-transparent' />
     </div>
 );

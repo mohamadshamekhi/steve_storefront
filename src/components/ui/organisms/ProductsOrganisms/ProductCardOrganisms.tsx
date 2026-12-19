@@ -1,5 +1,7 @@
 'use client';
 
+import YaldaCardMark from '@/components/campaign/yalda/YaldaCardMark';
+import { isYaldaActive } from '@/config/campaign';
 import CirclePlusIcon from '@/components/icons/CirclePlusIcon';
 import OfferTextIcon from '@/components/icons/OfferTextIcon';
 import BlobIcon from '@/components/icons/product/BlobIcon';
@@ -121,6 +123,7 @@ const ProductCardOrganisms = ({ product }: ProductCardOrganismsProps) => {
                         {discountPercent}%
                     </Badge>
                 ) : null}
+                {hasDiscount && discountPercent && isYaldaActive() ? <YaldaCardMark /> : null}
 
                 {product.is_second_hand && (
                     <div className='text-tiny absolute right-2 bottom-2 z-10 flex items-center gap-[3px] rounded-md bg-white/85 px-1.5 py-0.5 font-medium backdrop-blur-sm'>

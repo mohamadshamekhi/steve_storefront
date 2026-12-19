@@ -76,7 +76,7 @@ const FooterOrganisms = () => {
     };
 
     return (
-        <footer className="bg-opacity-1/2 relative bg-white bg-[url('/images/_general/bg/footer-bg.jpg')] bg-cover bg-top px-4 pt-3 pb-[calc(var(--app-bottom-nav,0px)+var(--app-bottom-bar,0px)+1.5rem)] text-sm text-gray-700 md:px-10 lg:px-[143px] lg:pt-15 lg:pb-0">
+        <footer className="yt-footer bg-opacity-1/2 relative bg-white bg-[url('/images/_general/bg/footer-bg.jpg')] bg-cover bg-top px-4 pt-3 pb-[calc(var(--app-bottom-nav,0px)+var(--app-bottom-bar,0px)+1.5rem)] text-sm text-gray-700 md:px-10 lg:px-[143px] lg:pt-15 lg:pb-0">
             <Button
                 onClick={scrollToTop}
                 variant='light'
@@ -171,7 +171,7 @@ const FooterOrganisms = () => {
                     </div>
                 </div>
 
-                <div className='text-body2-regular mt-3 mb-4 text-center leading-[44px] lg:mt-[60px]'>
+                <div className='text-body2-regular mt-3 pb-4 text-center leading-[44px] lg:mt-[60px]'>
                     برای استفاده از مطالب استیو، داشتن «هدف غیرتجاری» و ذکر «منبع» کافیست. تمام حقوق اين وب‌سايت نیز
                     برای شرکت نوآوران فن آوازه (فروشگاه آنلاین استیو) است.
                 </div>

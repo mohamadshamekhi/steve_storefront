@@ -131,7 +131,7 @@ const ProductListTemplate = ({
         <div className='lg:col-span-9'>
             <div>
                 <div className='mb-3 flex items-baseline gap-2 lg:mb-4'>
-                    <h2 className='text-base font-bold text-gray-800 lg:text-lg'>{categoryName}</h2>
+                    <h2 className='yt-title text-base font-bold text-gray-800 lg:text-lg'>{categoryName}</h2>
                     {totalItems > 0 && (
                         <span className='text-xs text-gray-400 lg:text-sm'>
                             {totalItems.toLocaleString('fa-IR')} کالا

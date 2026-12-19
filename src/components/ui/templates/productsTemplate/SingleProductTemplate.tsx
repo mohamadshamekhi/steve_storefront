@@ -1,5 +1,7 @@
 "use client";
 
+import YaldaGiftNote from "@/components/campaign/yalda/YaldaGiftNote";
+import { isYaldaActive } from "@/config/campaign";
 import "swiper/css/thumbs";
 
 import { ProductVariantProvider } from "@/contexts/ProductVariantContext";
@@ -69,6 +71,7 @@ const SingleProductTemplate = ({
             <div className="space-y-4 lg:sticky lg:top-4">
               <div className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-6">
                 <PriceBox productId={product._id} productSlug={product.slug} productName={product.name} />
+                {isYaldaActive() && <YaldaGiftNote />}
 
                 <div className="mt-8 border-t border-gray-100 pt-6">
                   <ProductTrustList warranty={product.variants[0].warranty} />
@@ -156,6 +159,7 @@ const SingleProductTemplate = ({
           <div className="mb-3 hidden lg:col-span-3 lg:block">
             <div className="sticky top-4 w-full rounded-2xl bg-white p-6 shadow-[0_1px_3px_rgba(16,24,40,0.06)]">
               <PriceBox productId={product._id} productSlug={product.slug} productName={product.name} />
+              {isYaldaActive() && <YaldaGiftNote />}
 
               <div className="mt-8 border-t border-gray-100 pt-6">
                 <ProductTrustList warranty={product.variants[0].warranty} />

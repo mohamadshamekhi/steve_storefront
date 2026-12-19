@@ -25,7 +25,7 @@ const HeroBannerOrganisms = ({ fullWidth, banners }: { fullWidth?: boolean | num
     }
 
     return (
-        <div className={`relative h-full rounded-lg ${fullWidth ? 'lg:col-span-12' : 'lg:col-span-8'}`}>
+        <div className={`yt-frame yt-hero relative h-full rounded-lg ${fullWidth ? 'lg:col-span-12' : 'lg:col-span-8'}`}>
             <SwiperComponent
                 className='rounded-lg'
                 modules={[Navigation, Pagination]}

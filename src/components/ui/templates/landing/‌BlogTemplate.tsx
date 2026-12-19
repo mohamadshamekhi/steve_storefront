@@ -50,7 +50,7 @@ const BlogTemplate = ({ articles }: { articles: Blog[] }) => {
                         </Button>
                     </div>
 
-                    <h2 className='flex items-center justify-center gap-2 text-center text-lg font-semibold sm:text-2xl'>
+                    <h2 className='yt-title flex items-center justify-center gap-2 text-center text-lg font-semibold sm:text-2xl'>
                         <BookIcon className='text-secondary-500' />
 
                         <span>خواندنی ها</span>

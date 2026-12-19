@@ -12,7 +12,7 @@ interface ProductType extends ProductProps {
 
 const BestSellersOrganisms = ({ product }: { product: ProductType }) => {
     return (
-        <div className='flex items-center gap-2 rounded-[3px] bg-white px-[23px] py-[17px]'>
+        <div className='yt-card flex items-center gap-2 rounded-[3px] bg-white px-[23px] py-[17px]'>
             <OptimizedImage
                 alt={product.name ?? 'عکس موجود نیست'}
                 width={59}
@@ -21,7 +21,7 @@ const BestSellersOrganisms = ({ product }: { product: ProductType }) => {
                 loading='lazy'
                 className='aspect-square object-cover'
             />
-            <span className='text-h4-bold text-primary-500 hidden md:block'>{product.code + 1}</span>
+            <span className='yt-rank text-h4-bold text-primary-500 hidden md:block'>{product.code + 1}</span>
             <Link href={product.slug ? `${ROUTES.Products}/${product.slug}` : '/'} className='grow'>
                 <h3 className='text-caption2-bold line-clamp-2 text-gray-800'>{product.name}</h3>
             </Link>

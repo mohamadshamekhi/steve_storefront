@@ -1,3 +1,6 @@
+import YaldaListingBand from '@/components/campaign/yalda/YaldaListingBand';
+import { Garland } from '@/components/campaign/yalda/YaldaArt';
+import { isYaldaActive } from '@/config/campaign';
 import ROUTES from '@/constants/routes/routes.constant';
 import Brand from '@/config/types/brand.types';
 import { categoryDescriptions } from '@/config/data/store-content.data';
@@ -63,7 +66,8 @@ const ProductPage = ({
           : 'لیست محصولات استیو موبایل';
 
     return (
-        <Container>
+        <Container className={isYaldaActive() ? 'relative isolate pt-10 md:pt-14' : undefined}>
+            {isYaldaActive() && <Garland className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-14 w-full md:h-20' />}
             <h1 className='sr-only'>{h1}</h1>
             <ManualBreadcrumb
                 items={[
@@ -79,6 +83,7 @@ const ProductPage = ({
                     ...(!catSlug && pageHeading ? [{ label: pageHeading, isCurrent: true as const }] : [])
                 ]}
             />
+            {isYaldaActive() && <YaldaListingBand />}
             <ProductCategoryTemplate categories={categories} activeCatSlug={catSlug} />
 
             <div className='grid grid-cols-1 gap-4 lg:grid-cols-12'>

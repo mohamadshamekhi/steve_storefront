@@ -10,7 +10,7 @@ const ProductFaqOrganisms = ({ faq }: { faq?: ProductFAQ[] }) => {
 
     return (
         <div className='rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-6' id='faq'>
-            <h3 className='mb-4 text-base font-bold text-gray-800'>سوالات متداول</h3>
+            <h3 className='yt-title mb-4 text-base font-bold text-gray-800'>سوالات متداول</h3>
             <div className='divide-y divide-gray-100'>
                 {items.map((item, index) => (
                     <details key={index} className='group py-3 first:pt-0 last:pb-0'>

@@ -1,4 +1,7 @@
 'use client';
+import YaldaGiftGuide from '@/components/campaign/yalda/YaldaGiftGuide';
+import YaldaSky from '@/components/campaign/yalda/YaldaSky';
+import { isYaldaActive } from '@/config/campaign';
 import { homeIntro, homeOutro } from '@/config/data/store-content.data';
 import Blog from '@/config/types/blog.types';
 import Brand from '@/config/types/brand.types';
@@ -52,12 +55,14 @@ const Landing = ({
     productsWithAutoDiscount: ProductProps[];
 }) => {
     return (
-        <main>
+        <main className={`relative isolate flow-root ${isYaldaActive() ? 'pt-6 md:pt-10' : ''}`}>
+            {isYaldaActive() && <YaldaSky />}
             <Container className='mt-5 space-y-12 md:mt-10 md:space-y-16'>
                 <h1 className='sr-only'>
                     استیو موبایل | خرید آنلاین گوشی موبایل، لوازم جانبی و کالای دیجیتال
                 </h1>
                 <HeroTemplate discountProduct={discountProduct} banners={banners} />
+                {isYaldaActive() && <YaldaGiftGuide />}
                 <CategoriesTemplate categories={categories} />
                 <AmazingSaleTemplate discountProduct={discountProduct} />
                 <BannerOrganisms banners={banners} />

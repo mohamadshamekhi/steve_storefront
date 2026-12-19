@@ -51,7 +51,7 @@ const CategoriesTemplate = ({ categories }: { categories: Categories[] }) => {
           </Button>
         </div>
 
-        <h2 className="text-center text-base font-bold text-gray-800 md:text-lg lg:text-2xl">
+        <h2 className="yt-title text-center text-base font-bold text-gray-800 md:text-lg lg:text-2xl">
           دسته‌بندی‌ها
         </h2>
 
@@ -95,7 +95,7 @@ const CategoriesTemplate = ({ categories }: { categories: Categories[] }) => {
             <div className="flex flex-col items-center text-center">
               <Link href={`/product?category_id=${category.id}`}>
                 <OptimizedImage
-                  className="block aspect-square w-full rounded-md object-cover"
+                  className="yt-tile block aspect-square w-full rounded-md object-cover"
                   width={213}
                   height={169}
                   loading="lazy"

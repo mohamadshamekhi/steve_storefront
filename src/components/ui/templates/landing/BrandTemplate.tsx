@@ -42,7 +42,7 @@ const BrandTemplate = ({ brands }: { brands: Brand[] }) => {
                     </Button>
                 </div>
 
-                <h2 className='flex items-center justify-center gap-2 text-center text-base font-bold text-gray-800 md:text-lg lg:text-2xl'>
+                <h2 className='yt-title flex items-center justify-center gap-2 text-center text-base font-bold text-gray-800 md:text-lg lg:text-2xl'>
                     <HeartIcon className='text-secondary-500' />
                     <span>محبوب ترین برند ها</span>
                 </h2>
@@ -81,7 +81,7 @@ const BrandTemplate = ({ brands }: { brands: Brand[] }) => {
                     <SwiperSlide key={index}>
                         <Link href={brandHref(brand)} className='flex flex-col items-center'>
                             <OptimizedImage
-                                className='aspect-square w-full rounded-[3px]'
+                                className='yt-tile aspect-square w-full rounded-[3px]'
                                 width={137}
                                 height={137}
                                 src={brand.url}

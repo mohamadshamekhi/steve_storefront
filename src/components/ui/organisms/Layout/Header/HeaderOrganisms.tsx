@@ -100,7 +100,7 @@ const HeaderOrganism = () => {
     <>
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 bg-white pt-3 pb-3 shadow-[0_1px_3px_rgba(16,24,40,0.06)] md:static md:pt-4 md:pb-0 md:shadow-none"
+      className="yt-header sticky top-0 z-40 bg-white pt-3 pb-3 shadow-[0_1px_3px_rgba(16,24,40,0.06)] md:static md:pt-4 md:pb-0 md:shadow-none"
     >
       <div className="mx-auto max-w-[1500px] px-4 md:px-5">
         <div className="flex items-center gap-2 md:gap-3">
@@ -123,7 +123,7 @@ const HeaderOrganism = () => {
           </div>
         </div>
 
-        <ul className="text-body1-regular mt-[16px] hidden space-x-3 text-gray-600 md:flex lg:space-x-6">
+        <ul className="yt-nav text-body1-regular mt-[16px] hidden space-x-3 text-gray-600 md:flex lg:space-x-6">
           {!isMobile && <MegaMenu />}
 
           {MenuItems.map((item: IMenuItem) => {

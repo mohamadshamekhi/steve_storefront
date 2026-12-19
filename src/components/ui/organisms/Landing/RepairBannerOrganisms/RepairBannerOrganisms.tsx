@@ -16,7 +16,7 @@ const RepairBannerOrganisms = ({ banners }: { banners: Banner[] }) => {
     return (
         <section className='grid grid-cols-1 gap-[29px] md:grid-cols-2'>
             {bottomBanners.map((banner) => (
-                <Link href={banner.link} key={banner.id}>
+                <Link href={banner.link} key={banner.id} className='yt-frame block rounded-lg'>
                     <OptimizedImage
                         width={653}
                         height={289}

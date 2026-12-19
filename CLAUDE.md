@@ -183,3 +183,9 @@ GitLab CI (`.gitlab-ci.yml`), `main` branch only: builds the Docker image (`Dock
 
 - `src/app/ui/page.tsx` is an internal component playground/showcase.
 - `src/app/api/torob/products` is a product feed for the Torob price-comparison aggregator.
+
+## Seasonal campaign: Shab-e Yalda (temporary — remove after the event)
+
+- Everything is gated by `isYaldaActive()` in `src/config/campaign.ts` (window 1405-09-24 → end of 1405-10-01, i.e. 2026-12-15 → 2026-12-23 Tehran). Outside the window the site renders exactly as before. Force with `NEXT_PUBLIC_CAMPAIGN=yalda|off`.
+- Pieces: `src/components/campaign/yalda/*` (strip, sky, gift guide, listing band, PDP badges, page-transition loader), `src/styles/base/_yalda.css` (site-wide skin, every rule under `.yalda-theme` which `Layout` adds), and inert `yt-*` hook classes on existing components (`yt-title`, `yt-frame`, `yt-hero`, `yt-tile`, `yt-card`, `yt-rank`, `yt-night`, `yt-chips`, `yt-tabs`, `yt-header`, `yt-nav`, `yt-footer`).
+- **Full removal after Yalda (owner requirement):** revert the single commit `feat(campaign): Shab-e Yalda theme` — find it with `git log --grep "Shab-e Yalda"` then `git revert <hash>`. That restores every file to its pre-Yalda state (and drops this section).

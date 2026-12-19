@@ -1,5 +1,7 @@
 'use client';
 
+import YaldaGalleryRibbon from '@/components/campaign/yalda/YaldaGalleryRibbon';
+import { isYaldaActive } from '@/config/campaign';
 import { useState } from 'react';
 import Counter from 'yet-another-react-lightbox/plugins/counter';
 import Thumbnails from 'yet-another-react-lightbox/plugins/thumbnails';
@@ -53,6 +55,7 @@ const ProductGalleryOrganisms = ({ gallery, productName }: { gallery: SingleProd
         <div className='overflow-hidden rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(16,24,40,0.06)] sm:p-5 lg:col-span-5 lg:sticky lg:top-4 lg:self-start'>
             {primaryGalleryItem && (
                 <div className='relative'>
+                    {isYaldaActive() && <YaldaGalleryRibbon />}
                     <ProductCountDownTimer expiresAt={discount?.expires_at} />
                     <button
                         className='block w-full cursor-zoom-in overflow-hidden rounded-xl bg-linear-to-b from-gray-50 to-gray-100/50'

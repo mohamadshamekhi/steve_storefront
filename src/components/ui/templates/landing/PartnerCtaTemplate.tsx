@@ -5,7 +5,7 @@ import Button from '../../atoms/Button/Button';
 
 const PartnerCtaTemplate = () => {
     return (
-        <section className='from-primary-50 to-primary-100 flex flex-col items-start gap-6 rounded-xl bg-gradient-to-l p-6 md:flex-row md:items-center md:justify-between md:p-10'>
+        <section className='yt-night from-primary-50 to-primary-100 flex flex-col items-start gap-6 rounded-xl bg-gradient-to-l p-6 md:flex-row md:items-center md:justify-between md:p-10'>
             <div className='flex items-start gap-4'>
                 <span className='bg-primary-600 hidden shrink-0 rounded-lg p-3 text-white sm:inline-flex'>
                     <HandshakeIcon className='h-6 w-6' />

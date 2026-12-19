@@ -1,0 +1,289 @@
+/*
+ * Shab-e Yalda seasonal skin. Every rule is scoped to `.yalda-theme`, which Layout adds only while
+ * isYaldaActive() — outside the campaign window none of this applies. The `yt-*` hook classes on
+ * existing components are inert on their own. Remove this file + the hooks after the campaign.
+ */
+.yalda-theme {
+    --y-night: #1d1546;
+    --y-night-2: #2d2566;
+    --y-pom: #5a0a1d;
+    --y-crimson: #b3123a;
+    --y-gold: #f5c46b;
+    --y-gold-deep: #c9963c;
+    --y-termeh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='14'%3E%3Cg fill='none' stroke='%23f5c46b' stroke-opacity='.8' stroke-width='1.2'%3E%3Cpath d='M8 11c-4 0-5-4-3-6s6-2 7 1-1 5-4 5c4 0 6-3 5-6'/%3E%3Cpath d='M30 3c4 0 5 4 3 6s-6 2-7-1 1-5 4-5c-4 0-6 3-5 6'/%3E%3Ccircle cx='22' cy='7' r='1.3' fill='%23f5c46b' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+    --y-pom-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.3 7.2 10 3.4l2 2.1 2-2.1.7 3.8z' fill='%23961029'/%3E%3Ccircle cx='12' cy='14.2' r='7.8' fill='%23c8102e'/%3E%3Cpath d='M12 6.4a7.8 7.8 0 0 1 7.8 7.8' fill='none' stroke='%23e8435d' stroke-width='1.4' stroke-linecap='round'/%3E%3Cellipse cx='9' cy='11.4' rx='2.1' ry='1.3' fill='%23fff' fill-opacity='.4'/%3E%3C/svg%3E");
+    --y-spark-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.7 8.3L22 12l-8.3 1.7L12 22l-1.7-8.3L2 12l8.3-1.7z' fill='%23d9a441'/%3E%3C/svg%3E");
+    --y-night-bg: linear-gradient(to left, var(--y-night), var(--y-night-2) 55%, var(--y-pom));
+}
+
+/* Page: warm candle-lit cream with a faint scatter of pomegranate seeds. */
+body:has(.yalda-theme) {
+    background-color: #fbf5ec;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23b3123a' fill-opacity='.05'%3E%3Cellipse cx='10' cy='12' rx='2.4' ry='3.3' transform='rotate(-20 10 12)'/%3E%3Cellipse cx='44' cy='10' rx='2.2' ry='3' transform='rotate(25 44 10)'/%3E%3Cellipse cx='28' cy='40' rx='2.6' ry='3.5'/%3E%3Cellipse cx='56' cy='52' rx='2.2' ry='3' transform='rotate(-35 56 52)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Header: a woven termeh band on a night ribbon along its bottom edge. */
+.yalda-theme .yt-header::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 8px;
+    pointer-events: none;
+    background: var(--y-termeh) center / 24px 8px repeat-x, var(--y-night-bg);
+}
+@media (min-width: 768px) {
+    /* No z-index here: a stacking context would trap the mega-menu panel under the page Backdrop (z-40). */
+    .yalda-theme .yt-header {
+        position: relative;
+        z-index: auto; /* the header's own z-40 must not apply once it is positioned */
+        padding-bottom: 8px;
+    }
+}
+
+/* Section titles: a pomegranate before, a gold sparkle after, a gold thread underneath. */
+.yalda-theme .yt-title {
+    padding-bottom: 0.35rem;
+    background: linear-gradient(90deg, transparent, var(--y-gold-deep), transparent) bottom / 100% 2px no-repeat;
+}
+.yalda-theme .yt-title::before,
+.yalda-theme .yt-title::after {
+    content: '';
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.05em;
+    height: 1.05em;
+    vertical-align: -0.15em;
+    background: var(--y-pom-icon) center / contain no-repeat;
+}
+.yalda-theme .yt-title::before {
+    margin-inline-end: 0.4em;
+}
+.yalda-theme .yt-title::after {
+    width: 0.75em;
+    height: 0.75em;
+    margin-inline-start: 0.4em;
+    background-image: var(--y-spark-icon);
+}
+
+/* Cards: a hairline of gold and a warm pomegranate shadow. */
+.yalda-theme :is(.bg-white.rounded-2xl, .bg-white.rounded-xl, .yt-card) {
+    box-shadow:
+        0 0 0 1px rgb(201 150 60 / 0.28),
+        0 10px 26px -16px rgb(90 10 29 / 0.4);
+}
+@media (min-width: 1024px) {
+    .yalda-theme .group.bg-white.rounded-2xl:hover {
+        box-shadow:
+            0 0 0 1px rgb(201 150 60 / 0.6),
+            0 16px 34px -14px rgb(90 10 29 / 0.5);
+    }
+}
+.yalda-theme .yt-rank {
+    color: var(--y-crimson);
+    text-shadow: 0 2px 0 rgb(245 196 107 / 0.7);
+}
+
+/* Category / brand tiles: framed like a gift. */
+.yalda-theme .yt-tile {
+    border-radius: 1rem;
+    box-shadow:
+        0 0 0 2px #fff,
+        0 0 0 4px var(--y-gold),
+        0 12px 24px -14px rgb(90 10 29 / 0.55);
+}
+
+/* Banners from the backoffice: a gold-and-pomegranate frame with a «شب یلدا» ribbon. */
+.yalda-theme .yt-frame {
+    position: relative;
+    box-shadow:
+        0 0 0 3px var(--y-gold),
+        0 0 0 6px var(--y-pom),
+        0 20px 40px -20px rgb(90 10 29 / 0.7);
+}
+.yalda-theme .yt-frame::before {
+    content: 'شب یلدا';
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    z-index: 30;
+    padding: 0.2rem 1.9rem 0.2rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1.4rem;
+    color: var(--y-gold);
+    background: var(--y-pom-icon) right 0.45rem center / 1.1rem no-repeat, var(--y-night-bg);
+    box-shadow: 0 0 0 1px rgb(245 196 107 / 0.5), 0 6px 14px -6px rgb(0 0 0 / 0.5);
+    pointer-events: none;
+}
+.yalda-theme .yt-hero::before {
+    content: 'ویژه‌ی شب یلدا';
+    top: 1rem;
+    right: 1rem;
+    font-size: 0.85rem;
+}
+
+/* Promo / partner CTAs become little Yalda nights. */
+.yalda-theme .yt-night {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background:
+        var(--y-termeh) top 6px center / 24px 8px repeat-x,
+        var(--y-termeh) bottom 6px center / 24px 8px repeat-x,
+        radial-gradient(circle at 15% 20%, rgb(245 196 107 / 0.18), transparent 40%),
+        var(--y-night-bg);
+    box-shadow: 0 20px 44px -22px rgb(45 37 102 / 0.8);
+}
+.yalda-theme .yt-night :is(h2, .text-gray-800) {
+    color: #fff;
+}
+.yalda-theme .yt-night :is(p, .text-gray-600) {
+    color: rgb(255 255 255 / 0.82);
+}
+.yalda-theme .yt-night a.bg-primary-600 {
+    background: var(--y-gold);
+    color: var(--y-pom);
+    box-shadow: 0 0 24px rgb(245 196 107 / 0.4);
+}
+
+/* Listing chips + PDP tabs. */
+.yalda-theme .yt-chips :is(.bg-primary-600, .bg-secondary-600) {
+    border-color: var(--y-gold);
+    color: #fff;
+    background: var(--y-night-bg);
+    box-shadow: inset 0 0 0 1px rgb(245 196 107 / 0.7), 0 6px 14px -6px rgb(90 10 29 / 0.6);
+}
+.yalda-theme .yt-tabs .bg-primary-600 {
+    height: 3px;
+    background: linear-gradient(90deg, var(--y-gold), var(--y-crimson), var(--y-gold));
+}
+
+/* Footer: the long night, edged with termeh. */
+.yalda-theme .yt-footer {
+    margin-top: 3rem; /* the night footer must never touch the last section */
+    color: #e9e4ff;
+    background: linear-gradient(180deg, var(--y-night-2), var(--y-night) 55%, #120d2e);
+}
+.yalda-theme .yt-footer::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 20;
+    height: 10px;
+    background: var(--y-termeh) center / 26px 9px repeat-x, linear-gradient(90deg, var(--y-pom), var(--y-crimson), var(--y-pom));
+}
+.yalda-theme .yt-footer > .inset-0 {
+    background:
+        radial-gradient(circle at 85% 15%, rgb(245 196 107 / 0.16), transparent 30%),
+        radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 60% 20%, #fff 50%, transparent),
+        radial-gradient(1.5px 1.5px at 75% 60%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 35% 75%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 90% 85%, #fff 50%, transparent);
+}
+.yalda-theme .yt-footer > .inset-0::after {
+    content: '';
+    position: absolute;
+    left: 4%;
+    bottom: 8%;
+    width: 9rem;
+    height: 9rem;
+    opacity: 0.18;
+    background: var(--y-pom-icon) center / contain no-repeat;
+}
+.yalda-theme .yt-footer :is(.text-gray-700, .text-gray-800) {
+    color: #fff;
+}
+.yalda-theme .yt-footer a:hover {
+    color: var(--y-gold);
+}
+.yalda-theme .yt-footer img[alt^='لوگوی'] {
+    box-sizing: content-box;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 0 0 2px var(--y-gold);
+}
+.yalda-theme .yt-footer .grid-cols-5 img {
+    border-radius: 0.75rem;
+    background: #fff;
+}
+@media (max-width: 639px) {
+    .yalda-theme .yt-frame::before,
+    .yalda-theme .yt-hero::before {
+        top: 0.4rem;
+        right: 0.4rem;
+        font-size: 0.65rem;
+        line-height: 1.1rem;
+    }
+}
+
+/* Header: the whole header is the Yalda night; logo sits on a white tile, search stays white. */
+.yalda-theme .yt-header {
+    box-shadow: none;
+    background:
+        radial-gradient(1.5px 1.5px at 8% 30%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 22% 70%, #fff 50%, transparent),
+        radial-gradient(1.5px 1.5px at 41% 20%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 57% 80%, #fff 50%, transparent),
+        radial-gradient(1.5px 1.5px at 73% 35%, #fff 50%, transparent),
+        radial-gradient(1px 1px at 91% 65%, #fff 50%, transparent),
+        radial-gradient(circle at 85% 0%, rgb(245 196 107 / 0.18), transparent 35%),
+        var(--y-night-bg);
+}
+.yalda-theme .yt-header a[aria-label='استیو موبایل'] {
+    display: inline-flex;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.85rem;
+    background: #fff;
+    box-shadow: 0 0 0 2px var(--y-gold), 0 0 18px rgb(245 196 107 / 0.35);
+}
+.yalda-theme .yt-header input.bg-gray-50 {
+    border-color: rgb(245 196 107 / 0.55);
+    background: #fff;
+}
+.yalda-theme .yt-header a.border-gray-400 {
+    color: #fff;
+    border-color: rgb(245 196 107 / 0.7);
+}
+.yalda-theme .yt-header a.border-gray-400:hover {
+    border-color: var(--y-gold);
+    background: rgb(255 255 255 / 0.08);
+}
+.yalda-theme .yt-header a.border-gray-400 .text-gray-700 {
+    color: var(--y-gold);
+}
+.yalda-theme .yt-nav > li,
+.yalda-theme .yt-nav > .group > li,
+.yalda-theme .yt-nav > li .text-gray-600,
+.yalda-theme .yt-nav > .group > li .text-gray-600 {
+    color: #ece8ff;
+}
+.yalda-theme .yt-nav > li:hover :is(a, span),
+.yalda-theme .yt-nav > .group:hover > li :is(div, span) {
+    color: var(--y-gold) !important;
+}
+.yalda-theme .yt-nav > li > div:first-child,
+.yalda-theme .yt-nav > .group > li > div:first-child {
+    background: radial-gradient(50% 685% at 50% 50%, var(--y-gold) 0%, transparent 100%);
+}
+@media (min-width: 1024px) {
+    .yalda-theme .yt-footer {
+        margin-top: 4rem;
+    }
+}
+
+/* Yalda page-transition loader (rendered outside .yalda-theme, so these are not scoped). */
+@keyframes yalda-loader-spin { to { transform: rotate(360deg); } }
+@keyframes yalda-loader-float { 50% { transform: translateY(-6px); } }
+@keyframes yalda-loader-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+.yalda-loader-spin { animation: yalda-loader-spin 9s linear infinite; }
+.yalda-loader-spin-rev { animation: yalda-loader-spin 14s linear infinite reverse; }
+.yalda-loader-float { animation: yalda-loader-float 2.4s ease-in-out infinite; }
+.yalda-loader-dots::after { display: inline-block; width: 1.2em; text-align: start; content: ''; animation: yalda-loader-dots 1.6s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+    .yalda-loader-spin, .yalda-loader-spin-rev, .yalda-loader-float, .yalda-loader-dots::after { animation: none; }
+}
