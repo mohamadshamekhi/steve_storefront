@@ -5,6 +5,7 @@ import Brand from '@/config/types/brand.types';
 import Categories from '@/config/types/categories.types';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import DropDownItem from '../../atoms/DropDownItem/DropDownItem';
 import Dropdown from '../../molecules/DropDown/DropDown';
 import OffCanvas from '../../molecules/OffCanvas/OffCanvas';
@@ -107,17 +108,24 @@ const ProductSortTemplate = ({
                         </span>
                     )}
                 </button>
-
-                <OffCanvas isOpen={menuOpen} onClose={toggleMenu} position='right'>
-                    <ProductFilterTemplate
-                        brands={brands}
-                        categories={categories}
-                        catSlug={catSlug}
-                        lockedBrand={lockedBrand}
-                        lockedPriceRange={lockedPriceRange}
-                    />
-                </OffCanvas>
             </div>
+
+            {/* Portaled: the bar's backdrop-blur and the page's `isolate` would otherwise trap the fixed drawer under the header. */}
+            {menuOpen &&
+                createPortal(
+                    <div className='lg:hidden'>
+                        <OffCanvas isOpen onClose={toggleMenu} position='right'>
+                            <ProductFilterTemplate
+                                brands={brands}
+                                categories={categories}
+                                catSlug={catSlug}
+                                lockedBrand={lockedBrand}
+                                lockedPriceRange={lockedPriceRange}
+                            />
+                        </OffCanvas>
+                    </div>,
+                    document.body
+                )}
         </>
     );
 };
