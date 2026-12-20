@@ -10,7 +10,8 @@ import HeaderOrganism from '../../Layout/Header/HeaderOrganisms';
 
 const Layout = ({ children }: PropsWithChildren) => {
     return (
-        <div className={isYaldaActive() ? 'yalda-theme contents' : 'contents'}>
+        // Must be a real box: with `display: contents` Next's scroll-to-top on navigation finds no rect and bails.
+        <div className={isYaldaActive() ? 'yalda-theme' : undefined}>
             <CartSyncProvider />
             <BottomSheet />
             {isYaldaActive() ? <YaldaStrip /> : <AdvertiseOrganism />}
