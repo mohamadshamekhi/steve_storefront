@@ -90,7 +90,7 @@ const ProductCardOrganisms = ({ product }: ProductCardOrganismsProps) => {
     const isOutOfStock = inStockVariants.length === 0;
 
     return (
-        <div className='group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-shadow duration-200 hover:border-gray-200 hover:shadow-[0_6px_16px_-6px_rgba(16,24,40,0.15)]'>
+        <div className='group product-card'>
             <div className='relative'>
                 {product.time && (
                     <div className='absolute top-0 left-1/2 z-20 flex -translate-x-1/2 items-center'>
@@ -152,8 +152,8 @@ const ProductCardOrganisms = ({ product }: ProductCardOrganismsProps) => {
                             </span>
                         </span>
                     ) : (
-                        <span className='pointer-events-none absolute inset-x-0 bottom-0 hidden justify-center bg-linear-to-t from-black/45 to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 lg:flex'>
-                            <span className='rounded-full bg-white/95 px-4 py-1.5 text-xs font-semibold text-gray-800 shadow-sm'>
+                        <span className='product-card-hover'>
+                            <span className='product-card-hover-label'>
                                 مشاهده محصول
                             </span>
                         </span>
@@ -165,7 +165,7 @@ const ProductCardOrganisms = ({ product }: ProductCardOrganismsProps) => {
                 {product?.name && (
                     <Link
                         href={productHref}
-                        className='line-clamp-2 min-h-10 text-xs leading-5 font-semibold text-gray-800 transition-colors group-hover:text-primary-700 sm:text-sm'
+                        className='product-card-name'
                     >
                         {product?.name}
                     </Link>
@@ -176,11 +176,11 @@ const ProductCardOrganisms = ({ product }: ProductCardOrganismsProps) => {
                         <ul className='grid grid-cols-3 gap-2'>
                             {product.specifications.slice(0, 3).map((spec) => (
                                 <li
-                                    className='flex flex-col gap-1 overflow-hidden rounded bg-gray-50 p-2'
+                                    className='product-card-spec'
                                     key={spec.key}
                                 >
-                                    <span className='text-tiny truncate font-normal text-gray-500'>{spec.name}</span>
-                                    <span className='text-tiny truncate font-semibold'>{spec.value}</span>
+                                    <span className='product-card-spec-name'>{spec.name}</span>
+                                    <span className='product-card-spec-value'>{spec.value}</span>
                                 </li>
                             ))}
                         </ul>

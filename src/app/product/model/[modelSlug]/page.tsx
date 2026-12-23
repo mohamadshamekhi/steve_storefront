@@ -8,7 +8,7 @@ import {
 } from '@/config/data/phone-models.data';
 import { pageSeoGenerator, PageSeoModel, SITE_URL } from '@/seo';
 import { fetchAllProducts } from '@/utils/all-products.util';
-import { slimListingProducts } from '@/utils/listing-payload.util';
+import { slimCardProducts } from '@/utils/listing-payload.util';
 import { Metadata } from 'next/types';
 import { notFound } from 'next/navigation';
 import ClientPage from './client-page';
@@ -81,8 +81,7 @@ const ModelLanding = async ({ params }: Props) => {
             itemListElement: d.products.slice(0, 50).map((p, i) => ({
                 '@type': 'ListItem',
                 position: i + 1,
-                url: `${SITE_URL}/product/${p.slug}`,
-                name: p.name
+                url: `${SITE_URL}/product/${p.slug}`
             }))
         }
     ];
@@ -96,7 +95,7 @@ const ModelLanding = async ({ params }: Props) => {
                 body={modelBody(d.entry)}
                 current={modelSlug}
                 models={d.models}
-                data={slimListingProducts(d.products)}
+                data={slimCardProducts(d.products)}
             />
         </>
     );

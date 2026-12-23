@@ -12,6 +12,30 @@ export const slimListingProducts = (products?: ProductProps[] | null): ProductPr
         specifications: product.specifications?.slice(0, 3)
     })) ?? [];
 
+/** For pages that only render `ProductCardOrganisms` (no paging or filtering): just the fields the card reads. */
+export const slimCardProducts = (products?: ProductProps[] | null): ProductProps[] =>
+    slimListingProducts(products).map((p) => ({
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        time: p.time,
+        rating: p.rating || undefined,
+        is_second_hand: p.is_second_hand || undefined,
+        discount: p.discount ?? undefined,
+        gallery: p.gallery?.map(({ url }) => ({ url }) as ProductProps['gallery'][number]),
+        variant: p.variant?.map(({ id, price, quantity, in_stock, stock_left, variant_attribute }) => ({
+            id,
+            price,
+            quantity,
+            in_stock,
+            stock_left,
+            variant_attribute: variant_attribute
+                ?.filter((attr) => attr.key === 'رنگ')
+                .map(({ key, value }) => ({ key, value }) as NonNullable<typeof variant_attribute>[number])
+        })),
+        specifications: p.specifications?.map(({ key, name, value }) => ({ key, name, value, unit: '' }))
+    }));
+
 export const slimBrands = (brands?: Brand[] | null): Brand[] =>
     brands?.map((brand) => ({ ...brand, description: '' })) ?? [];
 
