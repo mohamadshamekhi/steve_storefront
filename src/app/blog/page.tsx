@@ -2,12 +2,9 @@ import { fetcher } from '@/api';
 import ApiKeys from '@/api/keys';
 import type Blog from '@/config/types/blog.types';
 import { pageSeoGenerator, PageSeoModel } from '@/seo';
+import { connection } from 'next/server';
 import { Metadata } from 'next/types';
 import ClientPage from './client-page';
-
-interface Props {
-    searchParams?: Promise<Record<string, string | string[] | undefined>>;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
     const data: PageSeoModel = {
@@ -25,24 +22,17 @@ export async function generateMetadata(): Promise<Metadata> {
     return pageSeoGenerator(data, 'وبلاگ موبایل و تکنولوژی');
 }
 
-const fetchBlogPosts = async (
-    searchParams?: Record<string, string | string[] | undefined>
-): Promise<{
-    data: {
-        articles: Blog[];
-    };
-}> => {
-    const res = await fetcher(ApiKeys.GET_BLOG_POSTS, 'web', 'GET', {
-        params: {
-            ...searchParams
-        }
-    });
-    return res;
-};
+// Always the unfiltered list: ClientPage only uses it as the first paint of the unfiltered
+// view and fetches `?title=` results itself, so the query must not split this cache.
+// The page itself stays dynamic: prerendering would drop the articles from the HTML,
+// because ClientPage reads the query (nuqs) and would bail out to client rendering.
+const fetchBlogPosts = async (): Promise<{ data: { articles: Blog[] } }> =>
+    fetcher(ApiKeys.GET_BLOG_POSTS, 'web', 'GET', { next: { revalidate: 120 } });
 
-const Blog = async ({ searchParams }: Props) => {
-    const resolvedParams = searchParams ? await searchParams : {};
-    const res = await fetchBlogPosts(resolvedParams);
+const Blog = async () => {
+    // not `force-dynamic`: that would also turn off the fetch cache above
+    await connection();
+    const res = await fetchBlogPosts();
     const articles = res?.data?.articles;
     return <ClientPage data={articles?.length ? articles : []} />;
 };
