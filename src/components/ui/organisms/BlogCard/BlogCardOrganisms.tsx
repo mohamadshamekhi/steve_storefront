@@ -1,4 +1,3 @@
-import CalenderIcon from '@/components/icons/blog/CalenderIcon';
 import RectangleIcon from '@/components/icons/blog/RectangleIcon';
 import Blog from '@/config/types/blog.types';
 import ROUTES from '@/constants/routes/routes.constant';
@@ -14,7 +13,9 @@ const BlogCardOrganisms = ({ article }: { article: Blog }) => {
                     <RectangleIcon className='h-[30px] w-[165px]' />
 
                     <div className='absolute flex items-center'>
-                        <CalenderIcon className='ml-1.5 h-[13px] w-[13px] fill-gray-50 text-gray-400' />
+                        {/* a file, not an inline icon: 25 cards on the home page repeated its long path 25 times */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src='/images/_general/calendar.svg' alt='' role='presentation' width={13} height={13} loading='lazy' className='ml-1.5 h-[13px] w-[13px]' />
                         <span className='text-xs-plus font-normal text-gray-700'>
                             {formatJalali(new Date(article.created_at))}
                         </span>

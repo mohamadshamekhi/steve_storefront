@@ -11,6 +11,7 @@ import ImageTwo from '@public/images/phone-sales/2.png';
 import ManualBreadcrumb from '../ui/molecules/Breadcrumbs/ManualBreadcrumb';
 import Container from '../ui/organisms/Container/Container';
 import SalesBenefitTemplate from '../ui/templates/PhoneSalesTemplate/SalesBenefitTemplate';
+import SalesGuideTemplate from '../ui/templates/PhoneSalesTemplate/SalesGuideTemplate';
 
 const PhoneSalesPage = ({ brands }: { brands: Brand[] }) => {
     const authImages = [
@@ -48,6 +49,8 @@ const PhoneSalesPage = ({ brands }: { brands: Brand[] }) => {
                 <PhonSalesFormTemplate brands={brands} />
 
                 <SalesBenefitTemplate />
+
+                <SalesGuideTemplate />
 
                 {authImages.map(({ src, alt, className }) => (
                     <Image key={alt} src={src} alt={alt} className={`blur-sm md:blur-none ${className}`} />

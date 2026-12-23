@@ -105,7 +105,7 @@ fetcher(key: string, location: 'web' | 'dashboard', method?, {
 
 - `location: 'web'` → **public** call, no auth.
 - `location: 'dashboard'` → **authenticated**: reads the `steve-session` cookie, sends `Authorization: Bearer <token>`; on missing/expired token or a 401 it shows a toast and hard-redirects to `/auth/sign-in`.
-- Works on both server (relays the incoming `Cookie` header via `next/headers`) and client (native fetch). Does **not** use `credentials: 'include'` — the API's CORS sends `Allow-Origin: *` with no `Allow-Credentials`.
+- Works on both server and client (native fetch). **Never read `next/headers` inside it**: that silently makes every page using it dynamic (`no-store`), which had disabled ISR site-wide. Does **not** use `credentials: 'include'` — the API's CORS sends `Allow-Origin: *` with no `Allow-Credentials`.
 - All API responses use the envelope `{ success, message, data, errors }`; field-level validation errors are in `errors`.
 
 **API paths** live in `src/api/keys/*.keys.ts`, each a default-exported object, all spread into one `ApiKeys` object (`src/api/keys/index.ts`, aliased `@steve/api-keys`). Note `category.keys.ts` is **not** spread in — use `ApiKeys.GET_ALL_CATEGORY` (from `landing.keys.ts`).
@@ -118,6 +118,9 @@ Read `api-endpoints.json` before wiring up any new API call. **If an endpoint yo
 
 ### Data fetching conventions
 
+- **Caching**: a dynamic segment (`[id]`) needs `export const generateStaticParams = () => []` for `revalidate` to work. Cached: home, `/blog/[id]`, `/product/model/*`, `/phone-sales`, `/phone-repair`. `/product/[slug]` and the listings are per-request on purpose (fresh price/stock).
+- **Article views** are counted by the browser calling `/api/article-view` (`ArticleViewTracker`), not by the page render. Server-side article fetches must send `SERVER_VISITOR_HEADERS` so they don't add views.
+- **Base64 images in article bodies** are replaced by `/blog-media/<slug>/<hash>` (`article-media.util.ts`); keep article HTML going through `externalizeArticleImages`.
 - **Server-side**: `page.tsx` fetches with `fetcher(key, 'web', 'GET', { next: { revalidate } })` and passes data down as props. Routes set `export const revalidate = <seconds>` for ISR.
 - **Client-side authed/interactive calls**: use the **same `fetcher`** directly inside client components (see `PriceBox`, `ProductFilterTemplate`, `usePartnerStatus`). This codebase deliberately avoids Server Actions — `src/actions/` contains only `auth.action.ts`. If you need a real browser `POST api.stevemobile.com/...`, call `fetcher` client-side, not an action.
 - **Infinite lists**: `useInfiniteScroll` (`src/hooks/useInfinitieScroll.ts`, SWR-infinite) — returns `data`, `totalItems`, `isLoadingInitial/More`, `isEmpty`, `isReachingEnd`, `loadMore`, etc.
@@ -127,7 +130,7 @@ Read `api-endpoints.json` before wiring up any new API call. **If an endpoint yo
 ### Auth
 
 - Phone-number **OTP** login: `/auth/sign-in` → `/auth/verify`. `src/actions/auth.action.ts` handles it; the JWT is stored in the `steve-session` cookie.
-- `src/middleware.ts` runs `ensureVisitorCookie` (sets `steve_visitor_id` for unique-visitor tracking) then `authMiddleware` (`src/app/core/middleware/auth.ts`): protects routes starting with `/dashboard`, checks the JWT `exp` (with a 30s buffer), redirects auth pages → `/dashboard` when already logged in, and clears an expired cookie.
+- `src/middleware.ts` runs `managedRedirect` then `authMiddleware` (`src/app/core/middleware/auth.ts`): protects routes starting with `/dashboard`, checks the JWT `exp` (with a 30s buffer), redirects auth pages → `/dashboard` when already logged in, and clears an expired cookie.
 - `signInAction` / `signInVerifyAction` in `src/actions/auth.action.ts` are the one place Server Actions are used (see "Data fetching conventions").
 - Client session state: `useSessionStore` (`src/state/stores/auth`, Zustand + persist), hydrated from `GET /api/auth/session` (a route handler that decodes the cookie + fetches the profile). `status` is `'loading' | 'authenticated' | 'unauthenticated'`.
 

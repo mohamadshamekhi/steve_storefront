@@ -14,6 +14,8 @@ import { notFound } from 'next/navigation';
 import ClientPage from './client-page';
 
 export const revalidate = 3600;
+// without this a dynamic segment is never cached, even with `revalidate`
+export const generateStaticParams = () => [];
 
 interface Props {
     params: Promise<{ modelSlug: string }>;

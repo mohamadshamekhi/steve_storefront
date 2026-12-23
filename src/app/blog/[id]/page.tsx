@@ -1,6 +1,7 @@
 import { fetcher } from "@/api";
 import ApiKeys from "@/api/keys";
 import type Blog from "@/config/types/blog.types";
+import { SERVER_VISITOR_HEADERS } from "@/constants/visitor.constant";
 import { Comment } from "@/models/common.model";
 import { pageSeoGenerator, PageSeoModel } from "@/seo";
 import {
@@ -10,6 +11,8 @@ import {
 } from "@/utils/related-content.util";
 import { notFound, permanentRedirect } from "next/navigation";
 import { articleFaq } from "@/utils/article-faq.util";
+import { externalizeArticleImages } from "@/utils/article-media.util";
+import { slimArticles } from "@/utils/listing-payload.util";
 import { Metadata } from "next/types";
 import ClientPage from "./client-page";
 
@@ -19,6 +22,8 @@ const toJsonLd = (data: unknown) =>
 
 // ISR: re-render this route at most every 2 minutes instead of on every single request
 export const revalidate = 120;
+// without this a dynamic segment is never cached, even with `revalidate`; articles are built on first visit
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({
   params,
@@ -86,7 +91,9 @@ const fetchBlogPost = async (
     article: Blog;
   };
 }> => {
-  const res = await fetcher(ApiKeys.GET_BLOG_SINGLE(id), "web", "GET");
+  const res = await fetcher(ApiKeys.GET_BLOG_SINGLE(id), "web", "GET", {
+    headers: SERVER_VISITOR_HEADERS,
+  });
   // the API answers a missing article with 400 ({slug: "not found"}), not 404
   if (res?.status === 400 || res?.status === 404) notFound();
   // any other failure is an outage, not a missing article: throw so ISR keeps serving the last good page
@@ -250,8 +257,11 @@ export default async function Page({
         dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbJsonLd) }}
       />
       <ClientPage
-        article={article}
-        blogs={relatedArticles}
+        article={{
+          ...article,
+          body: externalizeArticleImages(article.body, article.slug ?? id),
+        }}
+        blogs={slimArticles(relatedArticles)}
         relatedProducts={relatedProducts}
         showRepairCta={isRepairArticle(article)}
         comments={comments as unknown as Comment[]}

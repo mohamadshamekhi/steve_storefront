@@ -9,6 +9,7 @@ import ChevronLeft from "@/components/icons/ChevronLeft";
 import BlogCardOrganisms from "@/components/ui/organisms/BlogCard/BlogCardOrganisms";
 
 import ManualBreadcrumb from "@/components/ui/molecules/Breadcrumbs/ManualBreadcrumb";
+import ArticleViewTracker from "@/components/ui/organisms/Blog/ArticleViewTracker";
 import CommentSection from "@/components/ui/organisms/Blog/Comment/CommentSection";
 import Blog from "@/config/types/blog.types";
 import ROUTES from "@/constants/routes/routes.constant";
@@ -177,6 +178,7 @@ function ClientPage({
 
   return (
     <Layout>
+      <ArticleViewTracker slug={article.slug} />
       <Container>
         <ManualBreadcrumb
           items={[

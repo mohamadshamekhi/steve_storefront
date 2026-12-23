@@ -1,6 +1,7 @@
 import { fetcher } from '@/api';
 import ApiKeys from '@/api/keys';
 import { pageSeoGenerator, PageSeoModel } from '@/seo';
+import { slimBrands } from '@/utils/listing-payload.util';
 import { Metadata } from 'next/types';
 import ClientPage from './client-page';
 
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return pageSeoGenerator(data, 'تعمیر موبایل');
 }
 
-const brands = await fetcher(ApiKeys.GET_ALL_BRAND, 'web', 'GET', { next: { revalidate: 300 } });
+export const revalidate = 300;
 
 const jsonLd = {
     '@context': 'https://schema.org',
@@ -63,11 +64,15 @@ const jsonLd = {
     }
 };
 
-const PhoneRepair = () => (
-    <>
-        <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <ClientPage brands={brands?.data?.brands ?? []} />
-    </>
-);
+const PhoneRepair = async () => {
+    const brands = await fetcher(ApiKeys.GET_ALL_BRAND, 'web', 'GET', { next: { revalidate: 300 } });
+
+    return (
+        <>
+            <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            <ClientPage brands={slimBrands(brands?.data?.brands)} />
+        </>
+    );
+};
 
 export default PhoneRepair;

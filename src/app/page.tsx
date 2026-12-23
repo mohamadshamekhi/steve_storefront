@@ -1,6 +1,6 @@
 import { fetcher } from '@/api';
 import ApiKeys from '@/api/keys';
-import { slimBrands, slimListingProducts } from '@/utils/listing-payload.util';
+import { slimArticles, slimBrands, slimListingProducts } from '@/utils/listing-payload.util';
 import Landing from '@/components/page/Landing';
 import Layout from '@/components/ui/organisms/Container/Layout/Layout';
 import Categories from '@/config/types/categories.types';
@@ -58,6 +58,13 @@ const page = async () => {
         fetcher(ApiKeys.GET_ALL_PRODUCT_DISCOUNT, 'web', 'GET'),
         fetcher(ApiKeys.GET_ALL_BANNER, 'web', 'GET', { next: { revalidate: 120 } })
     ]);
+
+    // `fetcher` returns an error object instead of throwing. This page is cached, so on an API outage
+    // throw: ISR then keeps serving the last good page instead of storing an empty one. Not during
+    // `next build`, where there is no previous page and a throw would fail the deploy.
+    if (process.env.NEXT_PHASE !== 'phase-production-build' && (!categories?.data || !bestSellerProduct?.data)) {
+        throw new Error('home: API is not responding');
+    }
 
     const categoriesList: Categories[] = categories?.data?.categories || [];
     const categoryProductsPromises = categoriesList.slice(0, 4).map(async (category) => {
@@ -136,7 +143,7 @@ const page = async () => {
             <Landing
                 brands={slimBrands(brands?.data?.brands)}
                 categories={categories?.data?.categories}
-                articles={articles?.data?.articles}
+                articles={slimArticles(articles?.data?.articles)}
                 discountProduct={discountProduct?.data?.products || []}
                 banners={banners?.data?.banners || []}
                 categoryProducts={categoryProducts}

@@ -19,8 +19,9 @@ const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c'
 
 const stripHtml = (html?: string) => (html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
 
-// ISR: re-render this route at most every 2 minutes instead of on every single request
-export const revalidate = 120;
+// Rendered per request on purpose: a cached page would greet the first visitor after a quiet spell with
+// an old price or stock. Only the related-products lists below are cached.
+const RELATED_CACHE = { next: { revalidate: 120 } };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;
@@ -116,16 +117,21 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         permanentRedirect(`/product/${encodeURIComponent(product.slug)}`);
     }
 
-    const commentsResponse = await fetcher(ApiKeys.GET_PRODUCT_COMMENTS(product?._id), 'web', 'GET');
-    const comments = commentsResponse?.data?.comments || [];
+    const model = product ? phoneModels.find((m) => productMatchesModel(m, product)) : undefined;
 
     // brand first, then same category: a small brand alone would leave its products with no link to each other
-    const [brandProductsResponse, categoryProductsResponse] = await Promise.all([
-        fetcher(`${ApiKeys.GET_Products}?brand_id=${product?.brand?.id}`, 'web', 'GET'),
+    const [commentsResponse, brandProductsResponse, categoryProductsResponse, allProducts] = await Promise.all([
+        fetcher(ApiKeys.GET_PRODUCT_COMMENTS(product?._id), 'web', 'GET'),
+        fetcher(`${ApiKeys.GET_Products}?brand_id=${product?.brand?.id}`, 'web', 'GET', RELATED_CACHE),
         product?.category?.slug
-            ? fetcher(ApiKeys.GET_Products, 'web', 'GET', { params: { category_slug: product.category.slug } })
-            : null
+            ? fetcher(ApiKeys.GET_Products, 'web', 'GET', {
+                  params: { category_slug: product.category.slug },
+                  ...RELATED_CACHE
+              })
+            : null,
+        model ? fetchAllProducts().catch(() => []) : []
     ]);
+    const comments = commentsResponse?.data?.comments || [];
     const seenSlugs = new Set<string | undefined>([product?.slug]);
     const relatedProducts = [
         ...(brandProductsResponse?.data?.products || []),
@@ -198,10 +204,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             : null;
 
     // Link to the phone-model landing page this product belongs to (only if that page has enough products).
-    const model = product ? phoneModels.find((m) => productMatchesModel(m, product)) : undefined;
     let modelLink: { href: string; label: string; count: number } | undefined;
     if (model) {
-        const count = (await fetchAllProducts().catch(() => [])).filter((p) => productMatchesModel(model, p)).length;
+        const count = allProducts.filter((p) => productMatchesModel(model, p)).length;
         if (count >= MIN_MODEL_PRODUCTS) modelLink = { href: `/product/model/${model.slug}`, label: modelTitle(model), count };
     }
 

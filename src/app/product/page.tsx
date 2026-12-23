@@ -4,6 +4,7 @@ import { ProductProps } from '@/components/ui/organisms/ProductsOrganisms/produc
 import { pageSeoGenerator, PageSeoModel } from '@/seo';
 import { paginatedCanonical } from '@/seo/utilities/paginated-canonical';
 import { slimBrands, slimListingProducts } from '@/utils/listing-payload.util';
+import { productListSchema } from '@/utils/product-list-schema.util';
 import { Metadata } from 'next/types';
 import ClientPage from './client-page';
 
@@ -60,12 +61,35 @@ const Products = async ({ searchParams }: Props) => {
         fetcher(ApiKeys.GET_ALL_CATEGORY, 'web', 'GET', { next: { revalidate: 300 } })
     ]);
 
+    const products = slimListingProducts(productsResponse.data?.products);
+    const jsonLd = [
+        productListSchema(products, {
+            name: 'محصولات استیو موبایل',
+            url: paginatedCanonical('https://stevemobile.com/product', resolvedParams.page_number)
+        }),
+        {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'خانه', item: 'https://stevemobile.com' },
+                { '@type': 'ListItem', position: 2, name: 'لیست محصولات', item: 'https://stevemobile.com/product' }
+            ]
+        }
+    ];
+
     return (
-        <ClientPage
-            data={slimListingProducts(productsResponse.data?.products)}
-            brands={slimBrands(brandsResponse.data?.brands)}
-            categories={categoriesResponse.data?.categories?.length ? categoriesResponse.data.categories : []}
-        />
+        <>
+            {/* "<" is escaped so admin-entered text can't close the tag early */}
+            <script
+                type='application/ld+json'
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+            />
+            <ClientPage
+                data={products}
+                brands={slimBrands(brandsResponse.data?.brands)}
+                categories={categoriesResponse.data?.categories?.length ? categoriesResponse.data.categories : []}
+            />
+        </>
     );
 };
 
