@@ -15,10 +15,14 @@ interface Props {
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
     const { catSlug: rawCatSlug } = await params;
-    const pageNumber = (await searchParams)?.page_number;
+    const query = await searchParams;
+    const pageNumber = query?.page_number;
     const catSlug = decodeURIComponent(rawCatSlug);
 
-    const categoriesResponse = await fetcher(ApiKeys.GET_ALL_CATEGORY, 'web', 'GET', { next: { revalidate: 300 } });
+    // `_seo_verify`: the SEO platform reads the page right after changing its title or description
+    const categoriesResponse = await fetcher(ApiKeys.GET_ALL_CATEGORY, 'web', 'GET', {
+        next: { revalidate: query && '_seo_verify' in query ? 0 : 300 }
+    });
     const category = categoriesResponse?.data?.categories?.find(
         (c: Categories) => c.slug === catSlug
     );
