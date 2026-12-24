@@ -9,6 +9,7 @@ interface Blog {
     body: string;
     tags?: string[];
     meta_description?: string;
+    seo_schema?: string;
     back_office_id?: string;
     back_office_name?: string;
     alt: string;

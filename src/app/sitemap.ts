@@ -8,8 +8,9 @@ import type { MetadataRoute } from 'next';
 
 const BASE_URL = SITE_URL;
 
-// re-generate the sitemap at most once an hour
-export const revalidate = 3600;
+// Built per request: the SEO platform reads the sitemap right after adding or removing a page, and only crawlers ask
+// for this file, so there is little to gain from a cached copy.
+export const dynamic = 'force-dynamic';
 
 const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE_URL}/`, changeFrequency: 'daily', priority: 1 },
@@ -37,7 +38,7 @@ const priceRangeRoutes: MetadataRoute.Sitemap = priceRanges.map((range) => ({
 const PAGE_SIZE = 200;
 const MAX_PAGES = 100; // hard ceiling (~20k items) so a bad API response can't loop forever
 
-type RawItem = { slug?: string; updated_at?: string; name?: string; en_title?: string };
+type RawItem = { slug?: string; sitemap_excluded?: boolean; updated_at?: string; name?: string; en_title?: string };
 
 const fetchAllPages = async (apiKey: string, listField: 'products' | 'articles'): Promise<RawItem[]> => {
     const firstPage = await fetcher(apiKey, 'web', 'GET', {
@@ -73,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const categoryRoutes: MetadataRoute.Sitemap =
         categoriesRes.status === 'fulfilled'
             ? (categoriesRes.value?.data?.categories ?? [])
-                  .filter((category: { slug?: string }) => category?.slug)
+                  .filter((category: RawItem) => category?.slug && !category.sitemap_excluded)
                   .map((category: { slug: string }) => ({
                       url: `${BASE_URL}/product/category/${category.slug}`,
                       changeFrequency: 'daily' as const,
@@ -85,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         productsRes.status === 'fulfilled'
             ? productsRes.value
                   .filter((product): product is Required<Pick<RawItem, 'slug'>> & RawItem =>
-                      Boolean(product?.slug)
+                      Boolean(product?.slug) && !product.sitemap_excluded
                   )
                   .map((product) => ({
                       url: `${BASE_URL}/product/${product.slug}`,
@@ -99,7 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         articlesRes.status === 'fulfilled'
             ? articlesRes.value
                   .filter((article): article is Required<Pick<RawItem, 'slug'>> & RawItem =>
-                      Boolean(article?.slug)
+                      Boolean(article?.slug) && !article.sitemap_excluded
                   )
                   .map((article) => ({
                       url: `${BASE_URL}/blog/${article.slug}`,

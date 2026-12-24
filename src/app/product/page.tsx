@@ -3,7 +3,7 @@ import ApiKeys from '@/api/keys';
 import { ProductProps } from '@/components/ui/organisms/ProductsOrganisms/product.types';
 import { pageSeoGenerator, PageSeoModel } from '@/seo';
 import { paginatedCanonical } from '@/seo/utilities/paginated-canonical';
-import { slimBrands, slimListingProducts } from '@/utils/listing-payload.util';
+import { slimBrands, slimListingProducts, slimCategories } from '@/utils/listing-payload.util';
 import { productListSchema } from '@/utils/product-list-schema.util';
 import { Metadata } from 'next/types';
 import ClientPage from './client-page';
@@ -87,7 +87,7 @@ const Products = async ({ searchParams }: Props) => {
             <ClientPage
                 data={products}
                 brands={slimBrands(brandsResponse.data?.brands)}
-                categories={categoriesResponse.data?.categories?.length ? categoriesResponse.data.categories : []}
+                categories={slimCategories(categoriesResponse.data?.categories)}
             />
         </>
     );

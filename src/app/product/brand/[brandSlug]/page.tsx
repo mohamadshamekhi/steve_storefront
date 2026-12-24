@@ -4,7 +4,7 @@ import { ProductProps } from '@/components/ui/organisms/ProductsOrganisms/produc
 import { brandDirectory } from '@/config/data/brand-directory.data';
 import { pageSeoGenerator, PageSeoModel, SITE_URL } from '@/seo';
 import { paginatedCanonical } from '@/seo/utilities/paginated-canonical';
-import { slimBrands, slimListingProducts } from '@/utils/listing-payload.util';
+import { slimBrands, slimListingProducts, slimCategories } from '@/utils/listing-payload.util';
 import { Metadata } from 'next/types';
 import { notFound } from 'next/navigation';
 import ClientPage from './client-page';
@@ -103,7 +103,7 @@ const BrandProducts = async ({ params, searchParams }: Props) => {
                 pageHeading={entry.title}
                 data={slimListingProducts(productsResponse.data?.products)}
                 brands={slimBrands(brands)}
-                categories={categoriesResponse.data?.categories?.length ? categoriesResponse.data.categories : []}
+                categories={slimCategories(categoriesResponse.data?.categories)}
             />
         </>
     );

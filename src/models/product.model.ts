@@ -80,6 +80,7 @@ export interface SingleProductItem {
     updated_at: string;
     deleted_at: string;
     seo_title?: string;
+    seo_schema?: string;
     seo_description?: string;
     focus_keyword?: string;
     faq?: ProductFAQ[];

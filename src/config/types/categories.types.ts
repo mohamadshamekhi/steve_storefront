@@ -3,6 +3,7 @@ interface Categories {
     name: string;
     description: string;
     seo_title?: string;
+    seo_schema?: string;
     seo_description?: string;
     url: string;
     link: string;

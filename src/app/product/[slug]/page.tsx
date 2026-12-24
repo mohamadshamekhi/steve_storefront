@@ -2,6 +2,7 @@ import { fetcher } from '@/api';
 import ApiKeys from '@/api/keys';
 import { SingleProductItem } from '@/models/product.model';
 import { pageSeoGenerator, PageSeoModel } from '@/seo';
+import { pageJsonLd, toJsonLd } from '@/seo/utilities/page-json-ld';
 import { truncateText } from '@/utils/string.util';
 import { discountedPrice, variantDiscount } from '@/utils/price.util';
 import { isVariantInStock } from '@/utils/stock.util';
@@ -13,9 +14,6 @@ import { fetchAllProducts } from '@/utils/all-products.util';
 
 // API prices are in Toman; schema.org/OG need an ISO currency, so they are sent as Rial.
 const TOMAN_TO_RIAL = 10;
-
-// JSON for a <script> tag: escape "<" so admin-entered text can't close the tag early.
-const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 const stripHtml = (html?: string) => (html ? html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
 
@@ -244,19 +242,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
     return (
         <>
-            {jsonLd && (
-                <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
-            )}
-            {faqJsonLd && (
-                <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: toJsonLd(faqJsonLd) }} />
-            )}
-            {breadcrumbJsonLd && (
-                <script
-                    type='application/ld+json'
-                    dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbJsonLd) }}
-                />
-            )}
-            <ClientPage slug={slug} product={product} comments={comments} relatedProducts={relatedProducts} modelLink={modelLink} />
+            {pageJsonLd([jsonLd, faqJsonLd, breadcrumbJsonLd], product?.seo_schema).map((block, i) => (
+                <script key={i} type='application/ld+json' dangerouslySetInnerHTML={{ __html: toJsonLd(block) }} />
+            ))}
+            <ClientPage slug={slug} product={{ ...product, seo_schema: undefined }} comments={comments} relatedProducts={relatedProducts} modelLink={modelLink} />
         </>
     );
 }

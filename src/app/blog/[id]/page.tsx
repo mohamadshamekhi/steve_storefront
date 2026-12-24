@@ -4,6 +4,7 @@ import type Blog from "@/config/types/blog.types";
 import { SERVER_VISITOR_HEADERS } from "@/constants/visitor.constant";
 import { Comment } from "@/models/common.model";
 import { pageSeoGenerator, PageSeoModel } from "@/seo";
+import { pageJsonLd, toJsonLd } from "@/seo/utilities/page-json-ld";
 import {
   isRepairArticle,
   pickRelatedArticles,
@@ -15,10 +16,6 @@ import { externalizeArticleImages } from "@/utils/article-media.util";
 import { slimArticles } from "@/utils/listing-payload.util";
 import { Metadata } from "next/types";
 import ClientPage from "./client-page";
-
-// JSON for a <script> tag: escape "<" so admin-entered text can't close the tag early.
-const toJsonLd = (data: unknown) =>
-  JSON.stringify(data).replace(/</g, "\\u003c");
 
 // ISR: re-render this route at most every 2 minutes instead of on every single request
 export const revalidate = 120;
@@ -242,23 +239,17 @@ export default async function Page({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
-      />
-      {faqJsonLd && (
+      {pageJsonLd([jsonLd, faqJsonLd, breadcrumbJsonLd], article.seo_schema).map((block, i) => (
         <script
+          key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: toJsonLd(faqJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: toJsonLd(block) }}
         />
-      )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbJsonLd) }}
-      />
+      ))}
       <ClientPage
         article={{
           ...article,
+          seo_schema: undefined, // printed above
           body: externalizeArticleImages(article.body, article.slug ?? id),
         }}
         blogs={slimArticles(relatedArticles)}

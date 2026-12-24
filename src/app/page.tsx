@@ -1,6 +1,6 @@
 import { fetcher } from '@/api';
 import ApiKeys from '@/api/keys';
-import { slimArticles, slimBrands, slimListingProducts } from '@/utils/listing-payload.util';
+import { slimArticles, slimBrands, slimListingProducts, slimCategories } from '@/utils/listing-payload.util';
 import Landing from '@/components/page/Landing';
 import Layout from '@/components/ui/organisms/Container/Layout/Layout';
 import Categories from '@/config/types/categories.types';
@@ -142,7 +142,7 @@ const page = async () => {
             />
             <Landing
                 brands={slimBrands(brands?.data?.brands)}
-                categories={categories?.data?.categories}
+                categories={slimCategories(categories?.data?.categories)}
                 articles={slimArticles(articles?.data?.articles)}
                 discountProduct={discountProduct?.data?.products || []}
                 banners={banners?.data?.banners || []}

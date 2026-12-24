@@ -1,6 +1,7 @@
 import { ProductProps } from '@/components/ui/organisms/ProductsOrganisms/product.types';
 import Blog from '@/config/types/blog.types';
 import Brand from '@/config/types/brand.types';
+import Categories from '@/config/types/categories.types';
 
 // Server props are serialized into the page's HTML, so only keep what the
 // listing UI renders: the card shows one image and three specs, and brand
@@ -45,3 +46,7 @@ export const slimArticles = (articles?: Blog[] | null): Blog[] =>
         ({ id, title, slug, media_url, alt, created_at, view_count }) =>
             ({ id, title, slug, media_url, alt, created_at, view_count }) as Blog
     ) ?? [];
+
+/** The structured data stored for each category belongs in that category's own page only, not in every category menu. */
+export const slimCategories = (categories?: Categories[] | null): Categories[] =>
+    categories?.map((category) => ({ ...category, seo_schema: undefined })) ?? [];

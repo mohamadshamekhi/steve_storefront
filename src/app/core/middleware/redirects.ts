@@ -40,7 +40,12 @@ async function load(): Promise<Map<string, Entry>> {
     }
 }
 
-async function redirectMap(): Promise<Map<string, Entry>> {
+async function redirectMap(fresh: boolean): Promise<Map<string, Entry>> {
+    if (fresh) {
+        const map = await load();
+        cache = { at: Date.now(), map };
+        return map;
+    }
     if (cache && Date.now() - cache.at < TTL_MS) return cache.map;
     inflight ??= load().then((map) => {
         cache = { at: Date.now(), map };
@@ -53,7 +58,11 @@ async function redirectMap(): Promise<Map<string, Entry>> {
 
 export async function managedRedirect(request: NextRequest): Promise<NextResponse | null> {
     if (request.method !== 'GET' && request.method !== 'HEAD') return null;
-    const map = await redirectMap();
+    // The SEO platform checks a redirect right after writing it, with `no-cache`: that request doesn't use the kept map.
+    // Its ordinary crawl doesn't send `no-cache`, so it never waits on the API here.
+    const { headers } = request;
+    const verifying = /SEOPlatformBot/i.test(headers.get('user-agent') ?? '') && /no-cache/i.test(headers.get('cache-control') ?? '');
+    const map = await redirectMap(verifying);
     if (!map.size) return null;
     const hit = map.get(normalize(request.nextUrl.pathname));
     if (!hit) return null;

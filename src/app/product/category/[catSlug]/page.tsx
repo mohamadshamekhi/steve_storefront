@@ -3,8 +3,9 @@ import ApiKeys from '@/api/keys';
 import { ProductProps } from '@/components/ui/organisms/ProductsOrganisms/product.types';
 import Categories from '@/config/types/categories.types';
 import { pageSeoGenerator, PageSeoModel } from '@/seo';
+import { pageJsonLd, toJsonLd } from '@/seo/utilities/page-json-ld';
 import { paginatedCanonical } from '@/seo/utilities/paginated-canonical';
-import { slimBrands, slimListingProducts } from '@/utils/listing-payload.util';
+import { slimBrands, slimListingProducts, slimCategories } from '@/utils/listing-payload.util';
 import { Metadata } from 'next/types';
 import ClientPage from './client-page';
 
@@ -13,16 +14,19 @@ interface Props {
     searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
+// `_seo_verify`: the SEO platform reads the page right after changing its title, description or structured data
+const fetchCategories = (query?: Record<string, string | string[] | undefined>) =>
+    fetcher(ApiKeys.GET_ALL_CATEGORY, 'web', 'GET', {
+        next: { revalidate: query && '_seo_verify' in query ? 0 : 300 }
+    });
+
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
     const { catSlug: rawCatSlug } = await params;
     const query = await searchParams;
     const pageNumber = query?.page_number;
     const catSlug = decodeURIComponent(rawCatSlug);
 
-    // `_seo_verify`: the SEO platform reads the page right after changing its title or description
-    const categoriesResponse = await fetcher(ApiKeys.GET_ALL_CATEGORY, 'web', 'GET', {
-        next: { revalidate: query && '_seo_verify' in query ? 0 : 300 }
-    });
+    const categoriesResponse = await fetchCategories(query);
     const category = categoriesResponse?.data?.categories?.find(
         (c: Categories) => c.slug === catSlug
     );
@@ -76,12 +80,11 @@ const CategoryProducts = async ({ params, searchParams }: Props) => {
     const [productsResponse, brandsResponse, categoriesResponse] = await Promise.all([
         fetchProductsByCategory(catSlug, resolvedSearchParams),
         fetcher(ApiKeys.GET_ALL_BRAND, 'web', 'GET', { next: { revalidate: 300 } }),
-        fetcher(ApiKeys.GET_ALL_CATEGORY, 'web', 'GET', { next: { revalidate: 300 } })
+        fetchCategories(resolvedSearchParams)
     ]);
 
-    const categoryName =
-        categoriesResponse.data?.categories?.find((c: { slug: string; name: string }) => c.slug === catSlug)
-            ?.name ?? catSlug;
+    const category = categoriesResponse.data?.categories?.find((c: Categories) => c.slug === catSlug);
+    const categoryName = category?.name ?? catSlug;
 
     const breadcrumbJsonLd = {
         '@context': 'https://schema.org',
@@ -100,15 +103,14 @@ const CategoryProducts = async ({ params, searchParams }: Props) => {
 
     return (
         <>
-            <script
-                type='application/ld+json'
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-            />
+            {pageJsonLd([breadcrumbJsonLd], category?.seo_schema).map((block, i) => (
+                <script key={i} type='application/ld+json' dangerouslySetInnerHTML={{ __html: toJsonLd(block) }} />
+            ))}
             <ClientPage
                 catSlug={catSlug}
                 data={slimListingProducts(productsResponse.data?.products)}
                 brands={slimBrands(brandsResponse.data?.brands)}
-                categories={categoriesResponse.data?.categories?.length ? categoriesResponse.data.categories : []}
+                categories={slimCategories(categoriesResponse.data?.categories)}
             />
         </>
     );
