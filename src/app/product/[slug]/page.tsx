@@ -4,6 +4,7 @@ import { SingleProductItem } from '@/models/product.model';
 import { pageSeoGenerator, PageSeoModel } from '@/seo';
 import { pageJsonLd, toJsonLd } from '@/seo/utilities/page-json-ld';
 import { truncateText } from '@/utils/string.util';
+import { defaultVariant } from '@/utils/default-variant.util';
 import { discountedPrice, variantDiscount } from '@/utils/price.util';
 import { isVariantInStock } from '@/utils/stock.util';
 import { Metadata } from 'next';
@@ -27,9 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const product = productResponse?.data?.product;
 
     const primaryImage = product?.gallery?.find((img) => img.is_primary)?.url || product?.gallery?.[0]?.url;
-    const lowestPrice = product?.variants?.length
-        ? Math.min(...product.variants.map((v) => discountedPrice(v.price, variantDiscount(v.id, product.discount))))
-        : undefined;
+    // same variant as the Torob feed and the page's own default, so all three show one price
+    const offered = product && defaultVariant(product);
+    const offeredPrice = offered && discountedPrice(offered.price, variantDiscount(offered.id, product.discount));
     // SEO fields from the panel win; otherwise fall back to the product's own name/description.
     // word-boundary truncation instead of a raw char slice, so the meta
     // description doesn't get cut off mid-word/mid-sentence
@@ -82,8 +83,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
             other: {
                 // required by third-party product-comparison feeds (e.g. Torob) to identify this product
                 product_id: product._id,
-                ...(lowestPrice && {
-                    'product:price:amount': (lowestPrice * TOMAN_TO_RIAL).toString(),
+                ...(offeredPrice && {
+                    'product:price:amount': (offeredPrice * TOMAN_TO_RIAL).toString(),
                     'product:price:currency': 'IRR'
                 })
             }

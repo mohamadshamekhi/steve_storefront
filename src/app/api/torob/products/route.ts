@@ -4,6 +4,8 @@ import ApiKeys from '@/api/keys';
 import { SingleProductItem } from '@/models/product.model';
 import { getMediaType } from '@/utils/mime.util';
 import { importSPKI, jwtVerify } from 'jose';
+import { defaultVariant } from '@/utils/default-variant.util';
+import { discountedPrice, variantDiscount } from '@/utils/price.util';
 import { isVariantInStock } from '@/utils/stock.util';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -98,37 +100,18 @@ const toIsoWithTimezone = (value?: string) => {
     return Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
 };
 
-// Replicates the discount math used on product cards (ProductCardOrganisms) so
-// current_price/old_price match what a shopper actually sees on the site.
-const computePricing = (product: SingleProductItem) => {
-    const variant = product.variants?.[0];
-    const originalPrice = variant?.price ?? 0;
-
-    const discountItem = Array.isArray(product.discount) ? product.discount[0] : product.discount;
-
-    let discountedPrice: number | undefined;
-
-    if (discountItem?.is_active && originalPrice) {
-        if (discountItem.discount_type === 'percentage' && discountItem.discount_value > 0) {
-            discountedPrice = Math.round(originalPrice - (originalPrice * discountItem.discount_value) / 100);
-        } else if (discountItem.discount_type === 'fixed_amount' && discountItem.discount_value > 0) {
-            discountedPrice = Math.round(originalPrice - discountItem.discount_value);
-        }
-    }
-
-    const hasDiscount = discountedPrice !== undefined && discountedPrice >= 0 && discountedPrice < originalPrice;
-
-    return {
-        current_price: Math.max(0, Math.round(hasDiscount ? (discountedPrice as number) : originalPrice)),
-        old_price: hasDiscount ? Math.round(originalPrice) : undefined
-    };
+// The price a shopper sees for the variant the product page opens with.
+const computePricing = (product: SingleProductItem, variant?: SingleProductItem['variants'][number]) => {
+    const original = Math.round(variant?.price ?? 0);
+    const current = variant ? Math.round(discountedPrice(variant.price, variantDiscount(variant.id, product.discount))) : 0;
+    return { current_price: current, old_price: current < original ? original : undefined };
 };
 
 const toTorobProduct = (product: SingleProductItem | null): TorobProduct | null => {
     if (!product || product.is_published === false) return null;
 
-    const variant = product.variants?.[0];
-    const { current_price, old_price } = computePricing(product);
+    const variant = defaultVariant(product);
+    const { current_price, old_price } = computePricing(product, variant);
 
     const imageLinks = (product.gallery ?? [])
         .filter((item) => getMediaType(item.url) === 'image')
@@ -230,30 +213,59 @@ const mapWithConcurrency = async <T, R>(items: T[], limit: number, fn: (item: T)
 // response instead of fetching full detail per product.
 // ---------------------------------------------------------------------------
 const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000;
-let catalogCache: { sortKey: string; products: TorobProduct[]; expiresAt: number } | null = null;
+let catalogCache: { products: TorobProduct[]; expiresAt: number } | null = null;
+let catalogInflight: Promise<TorobProduct[]> | null = null;
+
+// The API falls back to its default of 25 items when page_size is too large, so page through with
+// `pagination.total` as the source of truth. Anything short of the full list throws: Torob must get an
+// error it can retry, never a partial catalog that makes the missing products look removed.
+const LIST_PAGE_SIZE = 200;
+
+const fetchAllSlugs = async (): Promise<string[]> => {
+    const slugs = new Set<string>();
+    let received = 0;
+    for (let page = 1; ; page++) {
+        const res = await fetcher(ApiKeys.GET_Products, 'web', 'GET', {
+            params: { page_number: String(page), page_size: String(LIST_PAGE_SIZE) },
+            next: { revalidate: 0 }
+        });
+        const products: Array<{ slug?: string }> | undefined = res?.data?.products;
+        const total: number | undefined = res?.data?.pagination?.total;
+        if (total === undefined) throw new Error(`product list page ${page}: API responded with status ${res?.status}`);
+        products?.forEach((item) => item.slug && slugs.add(item.slug));
+        received += products?.length ?? 0;
+        if (received >= total) return [...slugs];
+        if (!products?.length) throw new Error(`product list ended at ${received} of ${total}`);
+    }
+};
+
+const buildCatalog = async (): Promise<TorobProduct[]> => {
+    const slugs = await fetchAllSlugs();
+    const products = (await mapWithConcurrency(slugs, 10, fetchProductBySlug))
+        .map(toTorobProduct)
+        .filter((item): item is TorobProduct => item !== null);
+    // a product can be unpublished while the list is read; many missing at once is an outage
+    if (products.length < slugs.length * 0.95) {
+        throw new Error(`only ${products.length} of ${slugs.length} products could be read`);
+    }
+    catalogCache = { products, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS };
+    return products;
+};
 
 const fetchFullCatalogSorted = async (sort: 'date_added_desc' | 'date_updated_desc'): Promise<TorobProduct[]> => {
-    if (catalogCache && catalogCache.sortKey === sort && catalogCache.expiresAt > Date.now()) {
-        return catalogCache.products;
-    }
-
-    const listResponse = await fetcher(ApiKeys.GET_Products, 'web', 'GET', {
-        params: { page_number: '1', page_size: '5000' }
-    });
-    const rawProducts: Array<{ slug?: string }> = listResponse?.data?.products ?? [];
-    const slugs = rawProducts.map((item) => item.slug).filter((slug): slug is string => Boolean(slug));
-
-    const details = await mapWithConcurrency(slugs, 10, fetchProductBySlug);
-    const products = details
-        .map(toTorobProduct)
-        .filter((item): item is TorobProduct => item !== null)
-        .sort((a, b) => {
-            const key = sort === 'date_added_desc' ? 'date_added' : 'date_updated';
-            return new Date(b[key]).getTime() - new Date(a[key]).getTime();
+    let products = catalogCache && catalogCache.expiresAt > Date.now() ? catalogCache.products : null;
+    if (!products) {
+        // requests that arrive while the catalog is being read share that one read
+        catalogInflight ??= buildCatalog().finally(() => {
+            catalogInflight = null;
         });
-
-    catalogCache = { sortKey: sort, products, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS };
-    return products;
+        products = await catalogInflight;
+    }
+    const key = sort === 'date_added_desc' ? 'date_added' : 'date_updated';
+    // ties by id, so no product moves between two pages
+    return [...products].sort(
+        (a, b) => new Date(b[key]).getTime() - new Date(a[key]).getTime() || a.page_unique.localeCompare(b.page_unique)
+    );
 };
 
 // ---------------------------------------------------------------------------

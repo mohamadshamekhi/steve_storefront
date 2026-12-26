@@ -7,6 +7,7 @@ import "swiper/css/thumbs";
 import { ProductVariantProvider } from "@/contexts/ProductVariantContext";
 import { Comment } from "@/models/common.model";
 import { SingleProductItem } from "@/models/product.model";
+import { defaultVariant } from "@/utils/default-variant.util";
 import { Rating, Star } from "@smastrom/react-rating";
 import Link from "next/link";
 import useElementHeightVar from "@/hooks/useElementHeightVar";
@@ -46,11 +47,12 @@ const SingleProductTemplate = ({
     { targetId: "views", label: "دیدگاه‌ها" },
   ];
 
+  const initialVariant = defaultVariant(product);
   const buyBarRef = useElementHeightVar("--app-bottom-bar", true);
 
   return (
     <ProductVariantProvider
-      initialVariant={product.variants[0]}
+      initialVariant={initialVariant}
       variants={product.variants}
       discount={product.discount}
     >
@@ -74,7 +76,7 @@ const SingleProductTemplate = ({
                 {isYaldaActive() && <YaldaGiftNote />}
 
                 <div className="mt-8 border-t border-gray-100 pt-6">
-                  <ProductTrustList warranty={product.variants[0].warranty} />
+                  <ProductTrustList warranty={initialVariant.warranty} />
                 </div>
               </div>
 
@@ -162,7 +164,7 @@ const SingleProductTemplate = ({
               {isYaldaActive() && <YaldaGiftNote />}
 
               <div className="mt-8 border-t border-gray-100 pt-6">
-                <ProductTrustList warranty={product.variants[0].warranty} />
+                <ProductTrustList warranty={initialVariant.warranty} />
               </div>
             </div>
           </div>
